@@ -130,6 +130,16 @@ class BrowserFinalizerTests(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(json.loads(output.getvalue())["error"]["code"], "download_predates_snapshot")
 
+    def test_snapshot_uses_download_filesystem_clock_when_wall_clock_runs_ahead(self):
+        future_wall_clock = time.time_ns() + 5_000_000_000
+        with mock.patch.object(browser.time, "time_ns", return_value=future_wall_clock):
+            self._snapshot()
+        (self.downloads / "Expected.pdf").write_bytes(PDF_BYTES)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = browser.finalize(self._args())
+        self.assertEqual(code, 0)
+
     def test_finalize_rejects_symbolic_link(self):
         self._snapshot()
         actual = self.downloads / "Actual.pdf"

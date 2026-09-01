@@ -54,6 +54,22 @@ def _partial_paths(path: Path) -> list[Path]:
     return [Path(str(path) + suffix) for suffix in PARTIAL_SUFFIXES]
 
 
+def _filesystem_mtime_boundary_ns(directory: Path) -> int:
+    """Return a timestamp produced by the download filesystem itself."""
+    descriptor, marker_name = tempfile.mkstemp(
+        dir=directory,
+        prefix=".browser-download-snapshot-",
+        suffix=".clock",
+    )
+    marker = Path(marker_name)
+    try:
+        os.fsync(descriptor)
+        return marker.stat().st_mtime_ns
+    finally:
+        os.close(descriptor)
+        marker.unlink(missing_ok=True)
+
+
 def snapshot(downloads_dir: Path, expected_filename: str, output: Path) -> int:
     if not downloads_dir.is_dir():
         return fail("downloads_dir_missing", f"Downloads directory does not exist: {downloads_dir}", 3)
@@ -69,14 +85,15 @@ def snapshot(downloads_dir: Path, expected_filename: str, output: Path) -> int:
             3,
             path=str(target),
         )
-    payload = {
-        "schema_version": "browser-download-snapshot.v2",
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "created_at_ns": time.time_ns(),
-        "downloads_dir": str(downloads_dir.resolve()),
-        "expected_filename": expected_filename,
-    }
     try:
+        created_at_ns = _filesystem_mtime_boundary_ns(downloads_dir)
+        payload = {
+            "schema_version": "browser-download-snapshot.v2",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at_ns": created_at_ns,
+            "downloads_dir": str(downloads_dir.resolve()),
+            "expected_filename": expected_filename,
+        }
         atomic_write_json(output, payload)
     except OSError as exc:
         return fail("snapshot_write_failed", str(exc), 4, snapshot=str(output))
