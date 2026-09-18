@@ -58,9 +58,15 @@ while waiting. Access failure does not itself settle scientific feasibility.
 
 ## Native continuity and free-form delivery
 
-Create one native child without inherited engineering conversation; configure
+Create one native scientific session without inherited engineering conversation; configure
 the task's pinned model/effort and use its actual identifier for follow-up.
-Do not shell-launch a nested producer. Keep all role usage and cumulative
+Use a verified native child only when its actual tools and context are isolated.
+If spawning inherits engineering MCP, let the trusted host adapter create and
+control a separate official native host with no engineering MCP or skill catalog.
+It remains one continuing scientific author subordinate to the controller;
+record this transport honestly rather than calling it built-in spawn. The
+model must not shell-launch a nested producer or substitute another model API.
+Keep all role usage and cumulative
 formal revision counts across recoveries. If replacement is unavoidable,
 preserve the original science and feedback, record the actual replacement and
 carry over resources; do not copy engineering history into the new child.
@@ -95,6 +101,7 @@ private to the parent. A v3 draft manifest is:
   "request": {"path": "/absolute/workspace/request.md", "sha256": "RAW_BYTES_SHA256"},
   "standards": [{"path": "/absolute/workspace/original-scientific-requirements.md", "sha256": "RAW_BYTES_SHA256"}],
   "toolAccess": {"path": "/absolute/workspace/scientific-tool-access.json", "sha256": "RAW_BYTES_SHA256"},
+  "context": {"path": "/absolute/workspace/scientific-context.json", "sha256": "RAW_BYTES_SHA256"},
   "materials": []
 }
 ```
@@ -106,6 +113,15 @@ The binding has exactly `controllerSessionId`, `scientistSessionId`,
 `["evidence_search","evidence_read"]`, and readable `instructions` for
 calling the actual tools/client. It contains no credentials. The helper checks
 declaration consistency; the host's child-context probe establishes usability.
+
+`context` records the actual `scientistSessionId`, `transport` of
+`verified-native-child` or `separate-native-host`, empty `enabledSkills` and
+`engineeringTools` arrays, and `frameworkFilesReadable: false`. Build it from
+real host context/tool/filesystem inspection. The helper rejects an exposed
+context and keeps the record private; it cannot independently prove that a
+host attestation is truthful. Bundled system skills may require separate
+disabling even when host skill discovery is off. Keep normal scientific and
+general-purpose tools available within the science filesystem boundary.
 
 `standards` includes original applicable scientific texts, not the role asset.
 Hash checks establish bytes, not completeness or scientific fidelity; the

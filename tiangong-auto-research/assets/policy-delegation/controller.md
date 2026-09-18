@@ -2,7 +2,7 @@
 
 Own runtime readiness, permissions, tool connectivity, mechanical validation,
 formal submissions, review execution and task-wide accounting. One continuing
-clean-context native scientist owns research and scientific authorship, using
+clean-context native scientific session owns research and scientific authorship, using
 the task's same configured model and reasoning effort.
 
 Give the scientist the public request and unchanged applicable scientific
@@ -27,6 +27,12 @@ outside the child's readable scope using the actual host boundary. A clean
 conversation alone does not establish this. If the host cannot isolate them,
 record that limitation and do not label the run context-isolated. The offline
 helper's audit and manifest are private; deliver only its science message.
+When built-in spawning inherits engineering tools, use a trusted host adapter
+to control a separate continuing native scientific session with its own empty
+MCP/skill configuration and science-only filesystem scope. Keep the same official
+model route and actual session identity. The adapter, not a model shell command,
+owns startup/recovery and usage. Verify actual context and tool inventory before
+delivery; a failed inheritance assumption is not isolation evidence.
 
 Provision directly callable scientific search/read tools on the same screened
 gateway as the baseline. Test them from the actual child context before relying

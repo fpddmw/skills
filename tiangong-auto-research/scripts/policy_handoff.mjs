@@ -34,7 +34,7 @@ async function main() {
   const input = resolve(argv[1]);
   if ((await lstat(input)).isSymbolicLink()) fail('SYMLINK', 'Manifest cannot be a link');
   const m = JSON.parse(await readFile(input, 'utf8'));
-  fields(m, ['schemaVersion','workspace','phase','binding','targetSessionId','request','standards','toolAccess','materials','review','findingRoutes','revision']);
+  fields(m, ['schemaVersion','workspace','phase','binding','targetSessionId','request','standards','toolAccess','context','materials','review','findingRoutes','revision']);
   if (m.schemaVersion !== 3) fail('HANDOFF_VERSION', 'Use v3 with science-only messages and a separate private audit; preserve old packets as history');
   if (m.phase === 'check-translation') fail('SCIENTIST_NO_ENGINEERING', 'Projection and fidelity checks belong to the controller; ask only a concrete scientific question if meaning is unresolved');
   if (!['draft','revise'].includes(m.phase)) fail('INVALID_MANIFEST', 'Unknown phase');
@@ -58,6 +58,16 @@ async function main() {
   if (!Object.values(binding).every(nonempty) || Object.keys(binding).length !== 5) fail('INVALID_BINDING','Record the actual native identities and task model');
   if (binding.controllerSessionId === binding.scientistSessionId) fail('SEPARATE_SESSIONS','Controller and scientist must differ');
   if (m.targetSessionId !== binding.scientistSessionId) fail('RECIPIENT_MISMATCH','Resume the bound scientific contributor');
+  if (!m.context) fail('CONTEXT_ISOLATION','Attach the actual scientific session context inspection');
+  const contextSource = await load(m.context);
+  const context = JSON.parse(contextSource.content);
+  fields(context,['scientistSessionId','transport','enabledSkills','engineeringTools','frameworkFilesReadable']);
+  if (context.scientistSessionId !== binding.scientistSessionId ||
+      !['verified-native-child','separate-native-host'].includes(context.transport) ||
+      !Array.isArray(context.enabledSkills) || context.enabledSkills.length ||
+      !Array.isArray(context.engineeringTools) || context.engineeringTools.length ||
+      context.frameworkFilesReadable !== false)
+    fail('CONTEXT_ISOLATION','Scientific context exposes skills, engineering tools or framework files, or belongs to a different session');
   const request = await load(m.request);
   if (!Array.isArray(m.standards) || !m.standards.length) fail('SCIENCE_STANDARDS','Include unchanged applicable scientific requirements; the role prompt is not their replacement');
   const standards = await Promise.all(m.standards.map(x=>load(x)));
@@ -83,7 +93,7 @@ async function main() {
     tools:access.instructions, materials:materials.map(x=>x.content)};
   const audit = {schemaVersion:3, formalGateChanged:false, phase:m.phase,
     ...binding, targetSessionId:m.targetSessionId, binding:m.binding,
-    request:m.request, standards:m.standards, toolAccess:m.toolAccess, materials:m.materials};
+    request:m.request, standards:m.standards, toolAccess:m.toolAccess, context:m.context, materials:m.materials};
   if (m.phase === 'revise') {
     if (!Number.isInteger(m.revision) || m.revision < 1 || m.revision > 3) fail('REVISION_LIMIT','Supply the task-wide revision ordinal 1..3 from existing run history');
     const source = await load(m.review); const review = JSON.parse(source.content);

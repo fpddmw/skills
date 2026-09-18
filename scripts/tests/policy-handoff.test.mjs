@@ -27,7 +27,8 @@ async function fixture(t) {
   });
   const standards = await file('accepted-scientific-standards.md', 'Original scientific requirements, including contrary evidence and independent units.');
   const access = await file('scientific-tool-access.json', {schemaVersion:1, scientistSessionId:'native-child-real-1', transport:'native-tools', operations:['evidence_search','evidence_read'], instructions:'Call the evidence tools directly; send engineering failures to the controller.'});
-  const manifest = { schemaVersion: 3, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, standards:[standards], toolAccess:access, materials: [] };
+  const context = await file('context-acceptance.json', {scientistSessionId:'native-child-real-1',transport:'separate-native-host',enabledSkills:[],engineeringTools:[],frameworkFilesReadable:false});
+  const manifest = { schemaVersion: 3, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, standards:[standards], toolAccess:access, context, materials: [] };
   let runCount = 0;
   async function run(m = manifest) {
     const n = ++runCount; const input = join(workspace, `input-${n}.json`); const output = join(workspace, `handoff-${n}.json`);
@@ -139,6 +140,19 @@ test('old handoffs fail clearly instead of silently exposing framework bookkeepi
     const bad=await f.run({...f.manifest,schemaVersion});
     assert.notEqual(bad.status,0);assert.match(bad.stderr,/HANDOFF_VERSION/);
   }
+});
+
+test('does not hand science to a session with inherited engineering tools, skills or readable framework files', async t => {
+  const f=await fixture(t);
+  const missing=await f.run({...f.manifest,context:undefined});
+  assert.notEqual(missing.status,0);assert.match(missing.stderr,/CONTEXT_ISOLATION/);
+  for(const changes of [{enabledSkills:['openai-docs']},{engineeringTools:['engineering_read']},{frameworkFilesReadable:true},{scientistSessionId:'another-session'}]) {
+    const context=await f.file('bad-context.json',{scientistSessionId:'native-child-real-1',transport:'separate-native-host',enabledSkills:[],engineeringTools:[],frameworkFilesReadable:false,...changes});
+    const bad=await f.run({...f.manifest,context});
+    assert.notEqual(bad.status,0);assert.match(bad.stderr,/CONTEXT_ISOLATION/);
+  }
+  const accepted=await f.run();assert.equal(accepted.status,0,accepted.stderr);
+  assert.doesNotMatch(JSON.stringify(accepted.packet),/separate-native-host|frameworkFilesReadable|enabledSkills|engineeringTools/);
 });
 
 test('rejects control-store, out-of-workspace and symlink reads, and never overwrites an output', async t => {
