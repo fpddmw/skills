@@ -28,6 +28,10 @@ Skill destination symlink, and never performs a floating update.
 
 ## Declarative clean-directory setup
 
+For the shared local-runtime compatibility layer in this experiment branch,
+see [Reviewed local CLI runtime](#reviewed-local-cli-runtime). Stable published
+versions retain the ordinary setup path below.
+
 Use the declarative path for reviewed, repeatable provisioning without a TTY.
 The workspace may still be any user-selected absolute directory; the CLI never
 derives a product default from a sample or repository path.
@@ -415,3 +419,36 @@ pipeline before the CLI reports success. If automatic OA sources are exhausted,
 the result is `browser-handoff-required` with no committed artifact. Follow the
 installed Skill's browser-handoff reference manually; setup never launches a
 browser or turns a browser into an evidence capability.
+
+## Reviewed local CLI runtime
+
+Use a local runtime only when the owner explicitly chooses an unpublished CLI
+build. Its package version must have the exact `X.Y.Z-local.N` form. Build one
+ordinary npm package, retain its SHA-256 outside the workspace, and invoke that
+exact package once to bind it:
+
+```bash
+LOCAL_CLI_PACKAGE=/absolute/path/to/tiangong-ai-cli-X.Y.Z-local.N.tgz
+LOCAL_CLI_SHA256=<reviewed-lowercase-sha256>
+
+npx --yes --package "$LOCAL_CLI_PACKAGE" -- \
+  tiangong-ai research setup local-runtime bind \
+  --workspace /absolute/path/to/research-workspace \
+  --package "$LOCAL_CLI_PACKAGE" \
+  --sha256 "$LOCAL_CLI_SHA256" \
+  --confirm-local-runtime --json
+```
+
+The command verifies the supplied digest, copies the package under the
+workspace's content-addressed runtime directory, writes a workspace-bound local
+runtime record, rotates the CLI version in `runtime-lock.json`, and appends the
+transition to the research journal. Repeating the same command is idempotent.
+After it succeeds, return to the bundled `research_cli.mjs` resolver for every
+operation. That resolver checks the regular-file boundary, byte count, binding,
+workspace identity, version, and SHA-256 before passing the controlled package
+to `npx`. It has no registry or ambient-CLI fallback for a local version.
+
+Do not bind a source directory, symlink, npm tag, cache entry, or mutable
+external package path. Do not edit the local binding or runtime lock manually.
+Published stable versions continue to use the ordinary reviewed setup upgrade
+flow.

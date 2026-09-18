@@ -55,8 +55,10 @@ An explicitly reviewed CLI upgrade uses the candidate entrypoint in
 [references/setup.md](references/setup.md), then returns to the activated lock.
 Resolve `AUTO_RESEARCH_CLI` from this loaded Skill's absolute directory; do not
 guess a global Skill path. The resolver accepts only the CLI package and exact
-stable version from the regular non-symlink runtime lock, or from the immutable
-setup plan while installation is still pending or blocked:
+stable version from the regular non-symlink runtime lock, an exact
+content-hash-bound `X.Y.Z-local.N` package created through the CLI's local
+runtime binding command, or the immutable setup plan while installation is
+still pending or blocked:
 
 ```bash
 AUTO_RESEARCH_CLI=/absolute/path/to/installed/tiangong-auto-research/scripts/research_cli.mjs
@@ -68,6 +70,12 @@ For a clean directory without a runtime lock or setup plan, read
 reviewed exact bootstrap CLI version. Never substitute `latest`, a range, a
 tag, a path, or a command fragment. After setup creates the runtime lock, use
 the resolver above.
+
+For an already authorized local experiment runtime, follow the reviewed
+local-runtime procedure in [references/setup.md](references/setup.md). The CLI
+creates the workspace-bound content-addressed package and lock. The resolver
+verifies its binding, byte count and SHA-256 on each invocation; do not edit
+the lock, point at a source checkout or substitute an ambient executable.
 
 If that clean directory contains the fixed workspace-local
 `.tiangong-research/setup.yaml`, bare `research setup` must use its declarative

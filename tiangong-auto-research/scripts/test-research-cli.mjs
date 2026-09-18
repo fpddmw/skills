@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,13 +34,14 @@ for (const marker of [
 const root = await mkdtemp(join(tmpdir(), "tiangong-auto-research-resolver-"));
 const fakeBin = join(root, "bin");
 const auditPath = join(root, "npx-args.json");
+const environmentAuditPath = join(root, "npx-environment.json");
 const cliPackage = "@tiangong-ai/cli";
 const lockedVersion = "9.8.7";
 await mkdir(fakeBin);
 const fakeNpx = join(fakeBin, "npx");
 await writeFile(
   fakeNpx,
-  `#!/bin/sh\nprintf '%s\\n' \"$@\" | node -e 'const fs=require("node:fs"); const lines=fs.readFileSync(0,"utf8").trimEnd().split("\\n"); fs.writeFileSync(process.env.FAKE_NPX_AUDIT, JSON.stringify(lines));'\n`,
+  `#!/bin/sh\nprintf '%s\\n' \"$@\" | node -e 'const fs=require("node:fs"); const lines=fs.readFileSync(0,"utf8").trimEnd().split("\\n"); fs.writeFileSync(process.env.FAKE_NPX_AUDIT, JSON.stringify(lines));'\nnode -e 'const fs=require("node:fs"); fs.writeFileSync(process.env.FAKE_NPX_ENV_AUDIT, JSON.stringify({audit:process.env.npm_config_audit,fund:process.env.npm_config_fund,preferOffline:process.env.npm_config_prefer_offline,updateNotifier:process.env.npm_config_update_notifier}));'\n`,
   "utf8",
 );
 await chmod(fakeNpx, 0o700);
@@ -65,6 +67,7 @@ function invoke(workspace, extraEnv = {}) {
         ...extraEnv,
         AUTO_RESEARCH_NPX: fakeNpx,
         FAKE_NPX_AUDIT: auditPath,
+        FAKE_NPX_ENV_AUDIT: environmentAuditPath,
         // Model an outer IDE whose PATH has no usable Node.js. The resolver is
         // responsible for keeping its selected Node 24 runtime authoritative
         // when npx and the installed CLI bin follow /usr/bin/env node shebangs.
@@ -94,6 +97,12 @@ assert.deepEqual(JSON.parse(await readFile(auditPath, "utf8")), [
   "status",
   "--json",
 ]);
+assert.deepEqual(JSON.parse(await readFile(environmentAuditPath, "utf8")), {
+  audit: "false",
+  fund: "false",
+  preferOffline: "true",
+  updateNotifier: "false",
+});
 
 const plannedWorkspace = await createWorkspace("planned");
 await writeFile(
@@ -130,6 +139,59 @@ assert.deepEqual(JSON.parse(await readFile(auditPath, "utf8")), [
   "--json",
 ]);
 
+const localVersion = "9.8.8-local.1";
+const localWorkspace = await createWorkspace("local", {
+  schemaVersion: 1,
+  protocolVersion: 1,
+  packageName: cliPackage,
+  packageVersion: localVersion,
+  workspaceId: "local-resolver-test",
+});
+const localPackageBytes = Buffer.from("exact-local-cli-package\n");
+const localPackageSha256 = createHash("sha256").update(localPackageBytes).digest("hex");
+const localRelativePath = `runtime/cli-packages/${localPackageSha256}.tgz`;
+const localPackagePath = join(
+  localWorkspace,
+  ".tiangong-research",
+  ...localRelativePath.split("/"),
+);
+await mkdir(dirname(localPackagePath), { recursive: true });
+await writeFile(localPackagePath, localPackageBytes);
+await writeFile(
+  join(localWorkspace, ".tiangong-research", "local-runtime.json"),
+  JSON.stringify({
+    schemaVersion: 1,
+    kind: "tiangong-research-local-runtime",
+    packageName: cliPackage,
+    packageVersion: localVersion,
+    packageRelativePath: localRelativePath,
+    packageSha256: localPackageSha256,
+    packageBytes: localPackageBytes.byteLength,
+    workspaceId: "local-resolver-test",
+    boundAt: "2026-09-01T00:00:00.000Z",
+    priorPackageVersion: "9.8.7",
+  }),
+  "utf8",
+);
+const local = invoke(localWorkspace);
+assert.equal(local.status, 0, local.stderr);
+assert.deepEqual(JSON.parse(await readFile(auditPath, "utf8")), [
+  "--yes",
+  "--package",
+  localPackagePath,
+  "--",
+  "tiangong-ai",
+  "research",
+  "setup",
+  "status",
+  "--json",
+]);
+
+await writeFile(localPackagePath, Buffer.from("tampered-local-cli-package\n"));
+const tamperedLocal = invoke(localWorkspace);
+assert.equal(tamperedLocal.status, 2);
+assert.match(tamperedLocal.stderr, /AUTO_RESEARCH_LOCAL_RUNTIME_INVALID/);
+
 const injectionWorkspace = await createWorkspace("injection", {
     schemaVersion: 1,
     packageName: cliPackage,
@@ -161,7 +223,7 @@ const linked = invoke(symlinkWorkspace);
 assert.equal(linked.status, 2);
 assert.match(linked.stderr, /AUTO_RESEARCH_RUNTIME_LOCK_INVALID/);
 
-for (const result of [injection, missing, linked]) {
+for (const result of [injection, missing, linked, tamperedLocal]) {
   const parsed = JSON.parse(result.stderr);
   assert.equal(parsed.error.details.executionMode, "workspace-locked");
   assert.equal(parsed.error.details.credentialScope, "broker");
