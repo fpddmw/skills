@@ -1,0 +1,60 @@
+{
+  "purpose": "Parent-private provenance for scientific-facing resource views; never inject into scientist context.",
+  "adaptation": "Source-specific retrieval intent retained. Examples target the existing screened library client; unsupported raw filters, setup, credentials, registration and workflow instructions omitted. Evidence-reading cautions are explicit guidance additions, not quotations from upstream. The requirements skill points to the complete task-specific original scientific excerpts and does not supply a replacement checklist.",
+  "entries": [
+    {
+      "name": "scientific-literature-search",
+      "view_sha256": "d03cae522127a89d88090b5517bb4980bf7222268b1221867e7c55f529e99055",
+      "sources": [
+        {
+          "path": "tiangong-kb-sci-search/SKILL.md",
+          "sha256": "7cf7a4660098fc1ca5db5922bad602daea8188e31d8a19a5660507741527d8a2"
+        }
+      ]
+    },
+    {
+      "name": "scientific-report-search",
+      "view_sha256": "9c06ffc731ab01caec9109db68bd2a8b0ce58c4196298fc898d1936cbfc1e035",
+      "sources": [
+        {
+          "path": "tiangong-kb-report-search/SKILL.md",
+          "sha256": "5f36781a85ec081d62e2a2092714be3a04a5680885d0fef602606c36570b4fcb"
+        }
+      ]
+    },
+    {
+      "name": "scientific-patent-search",
+      "view_sha256": "7835689bf4a89eca2f1b9de800ed6c503ba72c43db86985efc82f10dbbe92f45",
+      "sources": [
+        {
+          "path": "tiangong-kb-patent-search/SKILL.md",
+          "sha256": "65ce7a3c3ac98c29dd32f44e2b196d0c7b01e5ecd9fdd0bd67bdd4310c907a7c"
+        }
+      ]
+    },
+    {
+      "name": "scientific-fulltext-reading",
+      "view_sha256": "d5f8d3e3e52a9bbfde84d9a2200188862a316969ac6649d326fe84552befc489",
+      "sources": [
+        {
+          "path": "document-granular-decompose/SKILL.md",
+          "sha256": "d43b9d64657e675f254b178a18536175587b0220f7c8975e5037fd3f44f03947"
+        }
+      ]
+    },
+    {
+      "name": "scientific-research-requirements",
+      "view_sha256": "f0d993efe1c215e7d5041c39ed0e8b6d98207a15925e7bde0177435b1a759538",
+      "sources": [
+        {
+          "path": "tiangong-auto-research/references/scientific-design.md",
+          "sha256": "d2a9d882b5531d5ee0cf765b927f00224a8ae8fec3c372348c299d6f0ac6a7ce"
+        },
+        {
+          "path": "tiangong-auto-research/references/publication-policy.md",
+          "sha256": "c532e9f05d895098103593f83813a959ccf65a3314056ac2dceed22000da3a35"
+        }
+      ]
+    }
+  ]
+}

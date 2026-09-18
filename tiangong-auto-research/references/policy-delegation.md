@@ -15,7 +15,7 @@ Copy scientific requirements verbatim with source identity; omit only
 engineering execution instructions, retaining an omission map in the controller
 records. Do not replace original science with a new condensed author prompt.
 The scientist may read scientific references on demand. Extract scientific
-passages from mixed framework documents; keep the entire SKILL, AGENTS, Policy
+passages from mixed framework documents; keep the entire orchestration SKILL, AGENTS, Policy
 envelope and operating manual in the parent. Do not teach the scientist Auto
 Research roles, gates, permissions, registration or bookkeeping. Those are
 controller responsibilities. Preserve scientific meaning and scope.
@@ -62,7 +62,7 @@ Create one native scientific session without inherited engineering conversation;
 the task's pinned model/effort and use its actual identifier for follow-up.
 Use a verified native child only when its actual tools and context are isolated.
 If spawning inherits engineering MCP, let the trusted host adapter create and
-control a separate official native host with no engineering MCP or skill catalog.
+control a separate official native host with scientific skills and no engineering MCP.
 It remains one continuing scientific author subordinate to the controller;
 record this transport honestly rather than calling it built-in spawn. The
 model must not shell-launch a nested producer or substitute another model API.
@@ -115,13 +115,24 @@ calling the actual tools/client. It contains no credentials. The helper checks
 declaration consistency; the host's child-context probe establishes usability.
 
 `context` records the actual `scientistSessionId`, `transport` of
-`verified-native-child` or `separate-native-host`, empty `enabledSkills` and
-`engineeringTools` arrays, and `frameworkFilesReadable: false`. Build it from
+`verified-native-child` or `separate-native-host`, actual `enabledSkills`, a
+reviewed `scientificSkills` array of `{name, sha256}`, an empty `engineeringTools`
+array, and `frameworkFilesReadable: false`. Enabled names must match the reviewed
+scientific catalog. The host verifies discovered paths and installed hashes,
+and the controller checks scientific relevance and engineering omissions;
+renaming a framework skill does not make its content scientific. Build it from
 real host context/tool/filesystem inspection. The helper rejects an exposed
 context and keeps the record private; it cannot independently prove that a
 host attestation is truthful. Bundled system skills may require separate
-disabling even when host skill discovery is off. Keep normal scientific and
+disabling even when host skill discovery is off. Keep scientific skills and
 general-purpose tools available within the science filesystem boundary.
+The packaged `assets/policy-delegation/scientific-skills/` views expose literature,
+report and patent search, parsed fulltext reading, and on-demand access to the
+unchanged task-specific scientific requirements. They use the existing client,
+not new provider connectors. Install them into the scientific catalog with
+readable bodies and validate every advertised operation. Extend that catalog
+when the research needs another available scientific capability. Zero skills
+is a historical isolation diagnostic, not the desired experimental treatment.
 
 `standards` includes original applicable scientific texts, not the role asset.
 Hash checks establish bytes, not completeness or scientific fidelity; the

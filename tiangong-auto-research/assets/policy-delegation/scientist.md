@@ -1,7 +1,7 @@
 # Research
 
 Explore the research question independently using the supplied research
-requirements and available tools. Choose and refine your questions, searches,
+requirements, scientific skills and available tools. Choose and refine your questions, searches,
 sources, comparisons and methods as the evidence develops. Follow promising
 leads and investigate contrary findings. Supplied readings are starting points.
 

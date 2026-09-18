@@ -61,13 +61,23 @@ async function main() {
   if (!m.context) fail('CONTEXT_ISOLATION','Attach the actual scientific session context inspection');
   const contextSource = await load(m.context);
   const context = JSON.parse(contextSource.content);
-  fields(context,['scientistSessionId','transport','enabledSkills','engineeringTools','frameworkFilesReadable']);
+  fields(context,['scientistSessionId','transport','enabledSkills','scientificSkills','engineeringTools','frameworkFilesReadable']);
+  // Scientific capability descriptions are useful context. The trusted host
+  // verifies installed bytes and catalog equality; names alone prove no boundary.
+  const scientificSkills = context.scientificSkills ?? [];
+  if (!Array.isArray(scientificSkills) || scientificSkills.some(x =>
+      !x || !nonempty(x.name) || !/^[a-f0-9]{64}$/.test(x.sha256)) ||
+      new Set(scientificSkills.map(x=>x.name)).size !== scientificSkills.length)
+    fail('CONTEXT_ISOLATION','Expected reviewed scientific skill identities and raw-byte hashes');
+  const skillNames = scientificSkills.map(x=>x.name);
   if (context.scientistSessionId !== binding.scientistSessionId ||
       !['verified-native-child','separate-native-host'].includes(context.transport) ||
-      !Array.isArray(context.enabledSkills) || context.enabledSkills.length ||
+      !Array.isArray(context.enabledSkills) || context.enabledSkills.length !== skillNames.length ||
+      new Set(context.enabledSkills).size !== skillNames.length ||
+      context.enabledSkills.some(x=>!skillNames.includes(x)) ||
       !Array.isArray(context.engineeringTools) || context.engineeringTools.length ||
       context.frameworkFilesReadable !== false)
-    fail('CONTEXT_ISOLATION','Scientific context exposes skills, engineering tools or framework files, or belongs to a different session');
+    fail('CONTEXT_ISOLATION','Scientific context differs from the reviewed scientific catalog, exposes engineering tools/framework files, or belongs to a different session');
   const request = await load(m.request);
   if (!Array.isArray(m.standards) || !m.standards.length) fail('SCIENCE_STANDARDS','Include unchanged applicable scientific requirements; the role prompt is not their replacement');
   const standards = await Promise.all(m.standards.map(x=>load(x)));

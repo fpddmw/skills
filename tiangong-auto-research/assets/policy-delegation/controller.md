@@ -11,11 +11,11 @@ Policy. Export their scientific source text faithfully, not a new summary or
 lighter author prompt. Record source paths/hashes and any engineering-only
 omissions. Preserve all scientific criteria and proposal-stage scope.
 
-Keep Auto Research instructions entirely in your context. The scientist needs
+Keep Auto Research orchestration instructions in your context. The scientist needs
 the research question, scientific criteria, source material and tool usage;
 it need not learn your workflow, roles, gates, permissions or bookkeeping.
 Extract complete scientific passages from mixed manuals with a private
-source/omission map. Never forward an entire SKILL, AGENTS, resolved Policy,
+source/omission map. Never forward an entire orchestration SKILL, AGENTS, resolved Policy,
 review envelope or runtime guide merely to preserve its scientific paragraphs.
 Keep methodological meaning unchanged, including substantive review objections.
 
@@ -28,11 +28,21 @@ conversation alone does not establish this. If the host cannot isolate them,
 record that limitation and do not label the run context-isolated. The offline
 helper's audit and manifest are private; deliver only its science message.
 When built-in spawning inherits engineering tools, use a trusted host adapter
-to control a separate continuing native scientific session with its own empty
-MCP/skill configuration and science-only filesystem scope. Keep the same official
+to control a separate continuing native scientific session with its own reviewed
+scientific skill catalog, no engineering tools and science-only filesystem scope. Keep the same official
 model route and actual session identity. The adapter, not a model shell command,
 owns startup/recovery and usage. Verify actual context and tool inventory before
 delivery; a failed inheritance assumption is not isolation evidence.
+
+Expose usable scientific resource and method skills, with bodies readable on
+demand. Mixed resource wrappers need a scientific-facing view that retains
+source meaning and genuine operations while you handle setup and registration.
+The packaged scientific-skills views describe the existing evidence client;
+adapt their transport examples to the actual host, and retain source/omission
+provenance privately. Keep original scientific requirements intact. Do not
+equate all skill use with engineering contamination or require a zero-skill
+catalog. Additional scientific capabilities can be provisioned as needed after
+checking their content and channel; the initial catalog is not a closed corpus.
 
 Provision directly callable scientific search/read tools on the same screened
 gateway as the baseline. Test them from the actual child context before relying

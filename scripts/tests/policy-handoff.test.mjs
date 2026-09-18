@@ -142,7 +142,7 @@ test('old handoffs fail clearly instead of silently exposing framework bookkeepi
   }
 });
 
-test('does not hand science to a session with inherited engineering tools, skills or readable framework files', async t => {
+test('accepts declared scientific skills while excluding engineering context', async t => {
   const f=await fixture(t);
   const missing=await f.run({...f.manifest,context:undefined});
   assert.notEqual(missing.status,0);assert.match(missing.stderr,/CONTEXT_ISOLATION/);
@@ -153,6 +153,15 @@ test('does not hand science to a session with inherited engineering tools, skill
   }
   const accepted=await f.run();assert.equal(accepted.status,0,accepted.stderr);
   assert.doesNotMatch(JSON.stringify(accepted.packet),/separate-native-host|frameworkFilesReadable|enabledSkills|engineeringTools/);
+  const scienceContext={scientistSessionId:'native-child-real-1',transport:'separate-native-host',enabledSkills:['scientific-literature-search'],scientificSkills:[{name:'scientific-literature-search',sha256:'a'.repeat(64)}],engineeringTools:[],frameworkFilesReadable:false};
+  const withSkills=await f.run({...f.manifest,context:await f.file('science-context.json',scienceContext)});
+  assert.equal(withSkills.status,0,withSkills.stderr);
+  assert.equal(withSkills.packet.standards[0],accepted.packet.standards[0]);
+  assert.doesNotMatch(JSON.stringify(withSkills.packet),/scientificSkills|enabledSkills|sha256/);
+  for(const changes of [{enabledSkills:['unexpected-skill']},{scientificSkills:[{name:'scientific-literature-search',sha256:'unverified'}]}]) {
+    const bad=await f.run({...f.manifest,context:await f.file('unreviewed-skill.json',{...scienceContext,...changes})});
+    assert.notEqual(bad.status,0);assert.match(bad.stderr,/CONTEXT_ISOLATION/);
+  }
 });
 
 test('rejects control-store, out-of-workspace and symlink reads, and never overwrites an output', async t => {
