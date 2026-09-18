@@ -25,7 +25,9 @@ async function fixture(t) {
     controllerSessionId: 'host-real-1', scientistSessionId: 'native-child-real-1',
     producerFamily: 'codex', model: 'configured-model', reasoningEffort: 'low',
   });
-  const manifest = { schemaVersion: 1, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, materials: [] };
+  const standards = await file('accepted-scientific-standards.md', 'Original scientific requirements, including contrary evidence and independent units.');
+  const access = await file('scientific-tool-access.json', {schemaVersion:1, scientistSessionId:'native-child-real-1', transport:'native-tools', operations:['evidence_search','evidence_read'], instructions:'Call the evidence tools directly; send engineering failures to the controller.'});
+  const manifest = { schemaVersion: 2, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, standards:[standards], toolAccess:access, materials: [] };
   let runCount = 0;
   async function run(m = manifest) {
     const n = ++runCount; const input = join(workspace, `input-${n}.json`); const output = join(workspace, `handoff-${n}.json`);
@@ -50,6 +52,9 @@ test('installed handoff exposes only selected science, keeps exact source identi
   assert.equal(r.packet.authority, 'working-handoff-only');
   assert.equal(r.packet.phase, 'draft');
   assert.equal(r.packet.formalGateChanged, false);
+  assert.equal(r.packet.standards[0].content, 'Original scientific requirements, including contrary evidence and independent units.');
+  assert.deepEqual(r.packet.toolAccess.operations,['evidence_search','evidence_read']);
+  assert.equal(r.packet.toolAccess.scientistSessionId,'native-child-real-1');
 });
 
 test('rejects stale scientific bytes, unintended recipient, same-session roles and unknown payload fields', async t => {
@@ -101,16 +106,31 @@ test('rejects binary source documents and draft material contaminated by a prior
   assert.notEqual(bad.status,0); assert.match(bad.stderr,/MATERIAL_PHASE/);
 });
 
-test('translation check binds exact proposal and engineering projection without granting an approval', async t => {
+test('engineering projection can never be sent back as a scientist translation task', async t => {
   const f = await fixture(t);
   const proposal = await f.file('proposal.md', 'Distinguish source reduction and transformation.');
   const translation = await f.file('design.json', { claims: ['source reduction'], controls: ['separate transformation'] });
   const r = await f.run({ ...f.manifest, phase: 'check-translation', materials: [{ kind: 'proposal', ...proposal }, { kind: 'translation', ...translation }] });
-  assert.equal(r.status, 0, r.stderr); assert.equal(r.packet.materials[1].sha256, translation.sha256);
-  assert.equal(r.packet.formalGateChanged, false);
-  assert.match(r.packet.prompt, /scientific meaning/i);
+  assert.notEqual(r.status, 0); assert.match(r.stderr,/SCIENTIST_NO_ENGINEERING/);
   const bad = await f.run({ ...f.manifest, materials: [{ kind: 'translation', ...translation }] });
   assert.notEqual(bad.status, 0); assert.match(bad.stderr, /MATERIAL_PHASE/);
+});
+
+test('draft refuses missing original standards or a parent-only/tool-mutation channel', async t => {
+  const f = await fixture(t);
+  for (const standards of [undefined, []]) {
+    const bad=await f.run({...f.manifest,standards});assert.notEqual(bad.status,0);assert.match(bad.stderr,/SCIENCE_STANDARDS/);
+  }
+  let bad=await f.run({...f.manifest,toolAccess:undefined});assert.notEqual(bad.status,0);assert.match(bad.stderr,/DIRECT_TOOLS_REQUIRED/);
+  for (const changes of [{scientistSessionId:'wrong-child'},{operations:['evidence_search','ar_design']},{transport:'controller-message'},{operations:['evidence_read']}]) {
+    const access=await f.file('bad-access.json',{schemaVersion:1,scientistSessionId:'native-child-real-1',transport:'native-tools',operations:['evidence_search','evidence_read'],instructions:'Direct caller-controlled evidence access.',...changes});
+    bad=await f.run({...f.manifest,toolAccess:access});assert.notEqual(bad.status,0);assert.match(bad.stderr,/DIRECT_TOOLS_REQUIRED/);
+  }
+});
+
+test('existing v1 handoffs fail clearly instead of silently retaining message-only science', async t => {
+  const f=await fixture(t);const bad=await f.run({...f.manifest,schemaVersion:1});
+  assert.notEqual(bad.status,0);assert.match(bad.stderr,/HANDOFF_VERSION/);
 });
 
 test('rejects control-store, out-of-workspace and symlink reads, and never overwrites an output', async t => {

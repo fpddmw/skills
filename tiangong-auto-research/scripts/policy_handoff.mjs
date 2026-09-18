@@ -34,8 +34,10 @@ async function main() {
   const input = resolve(argv[1]);
   if ((await lstat(input)).isSymbolicLink()) fail('SYMLINK', 'Manifest cannot be a link');
   const m = JSON.parse(await readFile(input, 'utf8'));
-  fields(m, ['schemaVersion','workspace','phase','binding','targetSessionId','request','materials','review','findingRoutes','revision']);
-  if (m.schemaVersion !== 1 || !['draft','revise','check-translation'].includes(m.phase)) fail('INVALID_MANIFEST', 'Unknown version or phase');
+  fields(m, ['schemaVersion','workspace','phase','binding','targetSessionId','request','standards','toolAccess','materials','review','findingRoutes','revision']);
+  if (m.schemaVersion !== 2) fail('HANDOFF_VERSION', 'Use v2 with original scientific standards and direct evidence tools; preserve old run packets as history');
+  if (m.phase === 'check-translation') fail('SCIENTIST_NO_ENGINEERING', 'Projection and fidelity checks belong to the controller; ask only a concrete scientific question if meaning is unresolved');
+  if (!['draft','revise'].includes(m.phase)) fail('INVALID_MANIFEST', 'Unknown phase');
   if (!isAbsolute(m.workspace) || await realpath(m.workspace) !== m.workspace) fail('INVALID_WORKSPACE', 'Use a canonical working directory');
   await safePath(input,m.workspace);
   const output = await safePath(resolve(argv[3]),m.workspace,true);
@@ -57,15 +59,27 @@ async function main() {
   if (binding.controllerSessionId === binding.scientistSessionId) fail('SEPARATE_SESSIONS','Controller and scientist must differ');
   if (m.targetSessionId !== binding.scientistSessionId) fail('RECIPIENT_MISMATCH','Resume the bound scientific contributor');
   const request = await load(m.request);
+  if (!Array.isArray(m.standards) || !m.standards.length) fail('SCIENCE_STANDARDS','Include unchanged applicable scientific requirements; the role prompt is not their replacement');
+  const standards = await Promise.all(m.standards.map(x=>load(x)));
+  if (!m.toolAccess) fail('DIRECT_TOOLS_REQUIRED','Bind the scientist-callable evidence channel');
+  const accessSource = await load(m.toolAccess);
+  const access = JSON.parse(accessSource.content);
+  fields(access,['schemaVersion','scientistSessionId','transport','operations','instructions']);
+  if (access.schemaVersion !== 1 || access.scientistSessionId !== binding.scientistSessionId ||
+      !['native-tools','read-only-client'].includes(access.transport) || !nonempty(access.instructions) ||
+      !Array.isArray(access.operations) || access.operations.length !== 2 ||
+      new Set(access.operations).size !== 2 || !['evidence_search','evidence_read'].every(x=>access.operations.includes(x)))
+    fail('DIRECT_TOOLS_REQUIRED','Require search and read callable by the bound scientist, without control-plane tools or controller message mediation');
   if (!Array.isArray(m.materials)) fail('INVALID_MATERIALS','Expected explicit allowlist');
-  const allowed = m.phase === 'draft' ? ['evidence'] : m.phase === 'revise' ? ['evidence','proposal'] : ['proposal','translation'];
+  const allowed = m.phase === 'draft' ? ['evidence'] : ['evidence','proposal'];
   if (m.materials.some(x => !allowed.includes(x.kind))) fail('MATERIAL_PHASE','Unexpected material for phase');
   const materials = await Promise.all(m.materials.map(x => load(x,true)));
-  for (const kind of m.phase === 'check-translation' ? ['proposal','translation'] : m.phase === 'revise' ? ['proposal'] : []) {
+  for (const kind of m.phase === 'revise' ? ['proposal'] : []) {
     if (materials.filter(x=>x.kind===kind).length !== 1) fail('MATERIAL_PHASE',`Exactly one ${kind} required`);
   }
-  const packet = {schemaVersion:1, authority:'working-handoff-only', formalGateChanged:false,
-    phase:m.phase, ...binding, targetSessionId:m.targetSessionId, binding:m.binding, request, materials};
+  const packet = {schemaVersion:2, authority:'working-handoff-only', formalGateChanged:false,
+    phase:m.phase, ...binding, targetSessionId:m.targetSessionId, binding:m.binding, request, standards,
+    toolAccess:{...access,source:m.toolAccess}, materials};
   let audit;
   if (m.phase === 'revise') {
     if (!Number.isInteger(m.revision) || m.revision < 1 || m.revision > 3) fail('REVISION_LIMIT','Supply the task-wide revision ordinal 1..3 from existing run history');
@@ -87,10 +101,9 @@ async function main() {
   } else if (m.review !== undefined || m.findingRoutes !== undefined || m.revision !== undefined) fail('MATERIAL_PHASE','Review fields are only for revision');
   const promptPath = resolve(dirname(fileURLToPath(import.meta.url)), '../assets/policy-delegation/scientist.md');
   packet.prompt = await readFile(promptPath,'utf8');
-  packet.prompt += m.phase === 'check-translation'
-    ? '\nCompare scientific meaning of the exact proposal and translation. Return their SHA-256 values, faithful or changes-needed, and concrete discrepancies. This is not independent review or gate approval.'
-    : m.phase === 'revise' ? '\nAddress the supplied scientific findings in the same research proposal. Explain each substantive change and any remaining disagreement. An empty scientific list requires no invented scientific rewrite.'
-    : '\nDevelop the research proposal from this public request and allowed evidence. Return the scientific proposal and any targeted material requests.';
+  packet.prompt += m.phase === 'revise'
+    ? '\nAddress scientific findings in the same proposal; acquire evidence directly as needed. Explain scientific changes and disagreements in prose. An empty scientific list requires no rewrite.'
+    : '\nUse the original scientific standards and directly callable tools to investigate this question. Choose searches and evidence yourself; return scientific prose in the form that best communicates your findings and proposal.';
   const auditPath = output+'.audit.json';
   if(audit) await writeFile(auditPath,JSON.stringify(audit,null,2)+'\n',{flag:'wx',mode:0o600});
   try { await writeFile(output,JSON.stringify(packet,null,2)+'\n',{flag:'wx',mode:0o600}); }

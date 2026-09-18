@@ -10,8 +10,8 @@ does not create the study design or launch a nested producer.
 
 For this branch's pre-gate work, follow
 [native policy-stage delegation](policy-delegation.md): the scientist authors
-the proposal, the controller translates it into the CLI schema, and the
-scientist checks the exact projection before formal submission. The controller
+the proposal using directly callable scientific tools; the controller performs
+and checks the CLI projection without sending forms to the scientist. The controller
 retains responsible producer identity; preserve the real child contribution.
 
 Start with the approved Research Policy and inspect the closed schema:

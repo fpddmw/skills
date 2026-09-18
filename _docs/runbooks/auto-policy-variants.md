@@ -37,6 +37,12 @@ lastReviewedCommit: 5e692461708a4e02c1012086a59d2bd75da99673
 原版默认 Policy pack 与 reviewer rubrics 原封保留；新版没有另改科学评分标准。
 正式评分仍由实验组织者配置，Skill 不自动增加 Astra/GLM 评分轮次。
 
+2026-09-18 的 v2 修订落实用户校正：科学子 agent 直接使用科研工具，自主
+检索、阅读与撰写；工程主 agent 接通/修复工具，并独立完成任意科学返回的
+标准化、结构化和提交。v1 的主 agent 代检索和子 agent 转写核对已退出新流程。
+原有科学规则按原文传给作者，不用新角色提示替换。旧开发批次仍绑定原提交，
+其结果不随本次修订更新或重跑。
+
 ## Git 分支和不可变材料
 
 本地实验分支分别为 `codex/auto-original-20260918` 与
@@ -74,9 +80,10 @@ node scripts/skill-variant.mjs verify --repo /absolute/path/to/skills-repo --out
 | Skill/提示词/引用资源 | 原版 bundle | 新版 bundle |
 | bridge 的 resolver | 所选 bundle 的 scripts/research_cli.mjs | 同左，指向新版 |
 | native child | 沿用原版单 producer 配置 | 开启，持续一位 policy_scientist |
-| scientific child 上下文 | 不适用 | 不继承主会话；只收工作 packet |
+| scientific child 上下文 | 不适用 | 不继承工程对话；原有科学规则、题目与自选证据 |
 | 工程工具 | 原 producer | controller |
-| 科学取材 | 既有受控证据网关 | scientist 提出请求，controller 经同一网关取材 |
+| 科学取材 | 既有受控证据网关 | scientist 直接调用同一网关，自主选择查询和来源 |
+| 科学交付 | 原 producer | scientist 自由文本/文件；controller 独立转换和校验 |
 | revision 计数 | 现行 task-wide runner | 同一口径，跨恢复和 generation 累计 |
 | 用量 | producer + reviewer | controller + child + reviewer，去重汇总 |
 
@@ -88,8 +95,12 @@ Codex native scientist 的模板在
 `tiangong-auto-research/assets/policy-delegation/codex-scientist.toml`。
 复制到该新工程的 `.codex/agents/policy_scientist.toml`；在主配置中启用
 `features.multi_agent`，并按宿主实际版本设置子 agent 并发上限为一位。
-模板针对现有名为 `experiment` 的 MCP，将其在 child 中禁用；由 parent
-转交科学证据，工程工具留在 parent。其它宿主/服务名需按真实配置适配。
+模板针对包含工程操作的 `experiment` MCP，在 child 中禁用它；安装器必须
+另给科学专用 MCP 或固定操作的本地 client。当前原生 v2 的创建入口不采用
+自定义角色配置，也未自动继承 MCP，因此本地 client 是显式适配选项。
+client 直接连接既有屏蔽网关，仅接收检索和全文读取，不运行任意命令；凭证、
+原始被屏蔽内容和正式控制操作留在外部服务。实际科研工具仍须在真实子会话
+中验收，不以父进程能调用替代。工具故障报主 agent 修复，修复后子 agent 续做。
 不要把模板的权限意图写成已验证隔离：检查 resolved configuration 与实际
 child tools。配置依据为[官方子 agent 文档](https://learn.chatgpt.com/docs/agent-configuration/subagents)，
 具体命令和支持字段以实验锁定宿主的只读诊断为准。
@@ -98,7 +109,8 @@ child tools。配置依据为[官方子 agent 文档](https://learn.chatgpt.com/
 
 离线验收：干净容器中先观察新回归在原版失败，再在新版新容器通过；
 两次都运行全部 academic-paper-download unittest discovery。测试覆盖精确
-材料、会话一致性、审阅分流、第四次 revision 拒绝、转写核对和分支隔离。
+材料、会话一致性、审阅分流、第四次 revision 拒绝、禁止转写核对任务、原科学
+标准与直接工具的必要绑定，以及分支隔离。
 `scripts/run-auto-research-tests.sh` 汇总失败后继续其它 suite，保留 RED
 退出码，同时确保文献获取的完整测试被执行。
 
@@ -110,3 +122,27 @@ child tools。配置依据为[官方子 agent 文档](https://learn.chatgpt.com/
 维护者审阅本次 route 命中的 AGENTS、docpact、README 中英文、仓库契约、
 架构、开发、文档标准及文档索引。CLI 机器契约和默认 Policy pack 不变；
 职责细节以安装包内 `references/policy-delegation.md` 为唯一工作说明。
+
+v2 使用 handoff schemaVersion 2，只有 draft/revise。v1 和 check-translation
+会明确报错，防止新运行默默沿用旧实验逻辑。工具清单/哈希只是可核验声明，
+真实子会话的调用记录才证明可用性。控制器独立做科学文字到正式字段的对应
+检查；只有缺失科学决策时才用自然语言询问作者，不转发工程表格或校验日志。
+
+验证层次：容器验证消息构造、边界与全部既有单测；实验目录适配器验证实际
+client—服务—既有网关接口；独立原生mock探针验证子agent可调用该client。
+这些工程检查不证明科学质量提升。正式新批仍需绑定新commit和新工作区，
+在真实证据网关通过预检后才启动；历史生产和最终评价保持终态。
+
+### 2026-09-18 v2 修订验收
+
+在独立干净容器中，新增交接回归先出现8项失败；修复后仓库Node suite为
+25通过、0失败、1跳过，PDF suite为12通过，并执行全部103项文献下载Python
+测试。其它既有解析与SCI/report/patent套件通过。skill-creator和docpact strict
+检查通过。未修改Docker/依赖输入，本次为本地实验分支修订，不发布或创建PR。
+
+实验目录的直接工具适配器通过5项无模型运输测试，包括子端自选检索后读取、
+故障修复后继续、拒绝工程操作、防重复调用及中断回执处理。另一次真实原生
+父/子工程探针（Sol/high、mock语料）由子会话自行完成检索与阅读，工程操作
+被拒绝；没有新增科研或评分会话。该探针验证本地客户端可达性，不声称重新
+验证了真实文献服务，也不证明新版科学质量。精确原生记录与各角色用量保存在
+实验目录的独立基础设施验收记录中。

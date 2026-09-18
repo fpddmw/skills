@@ -1,140 +1,138 @@
-# Native policy-stage responsibility separation
+# Autonomous science with engineering support
 
-This experimental branch delegates scientific authorship from intake through
-the `research-design` gate. Read this reference before writing a research
-proposal or converting it into a formal design. The parent native agent is
-the controller; one continuing native child is the scientist. This is an
-explicit Skill instruction to use that child for this bounded phase.
+This experimental branch separates proposal research from engineering through
+the research-design gate. One continuing clean-context native scientist owns
+research; the parent controller supports its tools and formal delivery.
+Load [controller](../assets/policy-delegation/controller.md) in the parent and
+[scientist](../assets/policy-delegation/scientist.md) in the child.
 
-## Scope and responsibilities
+## Scientific authority and tool access
 
-Here **research proposal** means the scientific question and planned study.
-The CLI's **Research Policy** is the approved standards stack; `policy approve`
-is not a scientific-design pass. Keep that stack's owner approval, lifecycle
-requirements and independent reviewer unchanged. The delegated phase ends at
-the actual research-design review, before discovery/construct/pilot/analysis.
-Evidence already available or explicitly allowed by the task can inform the
-proposal; delegation does not open a blocked formal discovery stage.
+Give the scientist the unchanged public request, original question-selection
+procedure, accepted task scientific requirements and applicable resolved Policy.
+The scientific criteria in the original references remain authoritative.
+Copy scientific requirements verbatim with source identity; omit only
+engineering execution instructions, retaining an omission map in the controller
+records. Do not replace original science with a new condensed author prompt.
+The scientist may read original scientific references on demand. Its role
+overlay assigns CLI execution and mechanical obligations to the controller,
+not new scientific criteria. Apply future requirements at their declared gates.
 
-Load [the controller prompt](../assets/policy-delegation/controller.md) in the
-parent. Give the child [the scientist prompt](../assets/policy-delegation/scientist.md)
-and a generated packet. Keep the controller's engineering discussion, hidden
-answers and other arms out of the child's starting context. The controller
-retains formal producer responsibility; native child reasoning remains in the
-host, and the CLI never launches a nested producer process.
+The scientist selects queries, sources, full text and follow-up investigations
+and calls the tools itself. Give it the same screened sources and usable
+scientific operations as the original arm. The controller's optional evidence
+preparation never substitutes for this access. Search results and parsed text
+reach the scientist without a model intermediary selecting or summarizing them.
+Continue using the document service and existing caches; no PDF extraction by
+the policy author. Keep target papers, hidden references and other arms blocked.
 
-## Host activation and continuity
+A native evidence-only tool server or a fixed-operation local evidence client
+is acceptable. A local client must retain the existing provider, screening,
+provenance and accounting implementation; it must not expose arbitrary commands
+or formal control mutations. Credentials and raw excluded results stay outside
+the child. The reusable Skill supplies the contract; host adapters provision the
+actual channel. Do not add a second provider connector to this Skill.
 
-Before the first scientific turn, verify the actual host exposes native child
-creation, a clean-context option, follow-up to the same child, configured task
-model/effort and usage records. Use a fresh child without inherited conversation
-(`fork_turns="none"` where the host supports that parameter), then use follow-up
-on the actual returned identifier. A child is not an independent reviewer.
-Do not shell-launch another Codex/Claude producer. If native delegation is
-unavailable, report an engineering blockage; do not label single-agent work as
-the delegated arm. Other hosts must provide equivalent observed capabilities.
+Before scientific work, verify search and read from the actual child context,
+including a denied control operation. A parent-only tool inventory, configuration
+file or message saying "tools ready" is not acceptance evidence. If the host
+does not supply child MCP, explicitly provision/test a permitted client rather
+than degrading into parent-mediated searches or pretending MCP was inherited.
+Retain actual tool inventory and sandbox limitations. A prompt is not a security
+boundary. Do not bypass host restrictions; repair within authorized permissions.
 
-Scope child tools to scientific evidence reads/requests and proposal output;
-formal control-plane mutation belongs to the controller. A prompt alone is
-role separation, not a filesystem or tool security boundary. For Codex, the
-experiment installer can supply a dedicated project-scoped scientific agent
-configuration with engineering MCP tools disabled. Verify the resolved child
-configuration and actual tool inventory before claiming permission isolation.
-Parent runtime overrides may be inherited; unverified inheritance is not
-proof of isolation. See [official native-agent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+On an engineering error, the scientist sends the attempted action and failure
+identifier to the controller. The controller fixes configuration, credentials,
+service availability or adapter logic and validates the repair. The scientist
+resumes its own inquiry in the same session, and may do independent science
+while waiting. Access failure does not itself settle scientific feasibility.
 
-On recovery, reuse the actual bound child/session and read the existing task
-history before acting. If a native session is unrecoverable, record the
-replacement and carry forward the prior proposal, scientific feedback and
-cumulative usage/revision count. Do not copy the engineering conversation into
-the replacement. A fresh CLI-required submitting producer session is separate
-from scientific-author continuity; obtain a real native identity or report the
-unsupported transition, never invent one.
+## Native continuity and free-form delivery
 
-## Working packet builder
+Create one native child without inherited engineering conversation; configure
+the task's pinned model/effort and use its actual identifier for follow-up.
+Do not shell-launch a nested producer. Keep all role usage and cumulative
+formal revision counts across recoveries. If replacement is unavoidable,
+preserve the original science and feedback, record the actual replacement and
+carry over resources; do not copy engineering history into the new child.
 
-`scripts/policy_handoff.mjs` is an offline message builder. It does not call a
-model, authenticate a session, classify findings, invoke the research CLI,
-maintain a second gate state machine, or certify a review. Existing host and CLI
-records remain authoritative. Put working files outside `.tiangong-research`.
+The child returns text or scientific files in the format it finds useful.
+No JSON, fixed headings, field completion, hashes, design conversion or
+translation approval is required. The controller saves the original response
+and alone writes the required proposal file, design/assessment/requirements
+objects, provenance bindings and other formal artifacts.
 
-Create a UTF-8 manifest with these fields:
+Projection fidelity is the controller's responsibility. Keep an internal
+mapping from submitted scientific statements to the author's original text.
+Mechanical errors are corrected there. If the author omitted a substantive
+scientific choice, ask that question in normal scientific language; never send
+the whole form or disguise a formatting request as a science question. The
+controller must not invent missing science or independently rewrite the study.
+
+## Working packet helper (v2)
+
+`scripts/policy_handoff.mjs` is an offline message builder, not a gate engine,
+model caller, evidence service or readiness certifier. Use working copies outside
+the control store and real native session bindings. A v2 draft manifest is:
 
 ```json
 {
-  "schemaVersion": 1,
-  "workspace": "/absolute/path/to/workspace",
+  "schemaVersion": 2,
+  "workspace": "/absolute/workspace",
   "phase": "draft",
-  "binding": {"path": "/absolute/path/to/workspace/native-binding.json", "sha256": "RAW_BYTES_SHA256"},
+  "binding": {"path": "/absolute/workspace/native-binding.json", "sha256": "RAW_BYTES_SHA256"},
   "targetSessionId": "ACTUAL_NATIVE_CHILD_ID",
-  "request": {"path": "/absolute/path/to/workspace/request.md", "sha256": "RAW_BYTES_SHA256"},
+  "request": {"path": "/absolute/workspace/request.md", "sha256": "RAW_BYTES_SHA256"},
+  "standards": [{"path": "/absolute/workspace/original-scientific-requirements.md", "sha256": "RAW_BYTES_SHA256"}],
+  "toolAccess": {"path": "/absolute/workspace/scientific-tool-access.json", "sha256": "RAW_BYTES_SHA256"},
   "materials": []
 }
 ```
 
-The binding file has exactly `controllerSessionId`, `scientistSessionId`,
-`producerFamily`, `model`, `reasoningEffort`, all from the observed native run.
-Each material adds `kind` to the path/hash pair. Supported phases:
+The binding has exactly `controllerSessionId`, `scientistSessionId`,
+`producerFamily`, `model`, `reasoningEffort`. The tool-access file has
+`schemaVersion: 1`, the same `scientistSessionId`, `transport` of
+`native-tools` or `read-only-client`, `operations` exactly
+`["evidence_search","evidence_read"]`, and readable `instructions` for
+calling the actual tools/client. It contains no credentials. The helper checks
+declaration consistency; the host's child-context probe establishes usability.
 
-| Phase | Materials | Purpose |
-| --- | --- | --- |
-| `draft` | optional `evidence` texts | First scientific proposal |
-| `check-translation` | exactly one `proposal` and one `translation` | Verify scientific meaning before formal submission |
-| `revise` | exactly one `proposal`, optional `evidence` | Address actual independent scientific findings |
-
-For `revise`, also supply the raw review file as `review: {path, sha256}`,
-the task-wide `revision` ordinal (1–3), and `findingRoutes`. Each route is
-`{index, route, reason}` with a zero-based raw finding index and route
-`science`, `engineering` or `future`. The file must be the existing
-research-design review with `role`, `decision`, `packetSha256`, and `findings`;
-only `decision: revise` is accepted. The controller first checks its formal
-packet/design binding through the CLI. Do not rewrite a differently shaped
-review into a fake formal object; adapt only after inspecting the locked schema.
+`standards` includes original applicable scientific texts, not the role asset.
+Hash checks establish bytes, not completeness or scientific fidelity; the
+controller's source/omission map must establish that separately. Optional
+`evidence` materials preserve raw source identity and are not a closed corpus.
 
 ```bash
-node /absolute/path/to/installed/tiangong-auto-research/scripts/policy_handoff.mjs --manifest /absolute/path/to/workspace/handoff-input.json --output /absolute/path/to/workspace/handoff-001.json
+node /absolute/installed/tiangong-auto-research/scripts/policy_handoff.mjs --manifest /absolute/workspace/handoff-input.json --output /absolute/workspace/handoff-001.json
 ```
 
-The builder verifies selected raw-byte hashes, recipient and phase, requires
-exhaustive nonduplicate finding routing, rejects symlinks/control-store reads
-and source PDFs, and refuses output overwrite. It reads only explicit inputs.
-Its science feedback preserves selected findings verbatim. A separate
-`OUTPUT.audit.json` retains every index/disposition/reason and the full review
-hash/path for the controller; send only OUTPUT to the scientist. Hashes prove byte
-identity, not factual correctness, reviewer independence or session identity.
-Do not put secrets or hidden reference policies in even an allowlisted file.
+The only phases are `draft` and `revise`. The helper rejects v1 and
+`check-translation`: old experimental files remain immutable history, not
+new-run templates. No scientific output parser or fixed response schema is
+introduced. The helper rejects unsafe paths, changed bytes, source PDFs,
+engineering material kinds and output overwrites.
 
-## Projection, feedback and stopping
+For `revise`, include one `proposal` material, optional `evidence`,
+the exact raw independent `review: {path, sha256}`, task-wide revision ordinal
+1–3 and exhaustive `findingRoutes` entries `{index, route, reason}`.
+Routes are `science`, `engineering` or `future`; mixed scientific
+objections remain science. Only actual research-design `decision: revise`
+is accepted. Scientific findings are preserved verbatim; the controller keeps
+the full raw review and separate audit of every route. Do not fabricate a
+different formal review schema. If no scientific finding exists, the controller
+repairs engineering without waking the scientist to rewrite or fill forms.
 
-The scientist supplies scientific prose and source pointers. The controller
-maps it to the locked CLI schema, using supported pending declarations for
-later evidence/code/results. The scientist checks exact proposal and projection
-hashes and returns `faithful` or `changes-needed` with discrepancies. Resolve
-substantive differences before submission; save the check with the role trace.
-This internal fidelity check is not an extra paid independent review round.
+## Review and stopping
 
-Use the existing independent reviewer and the approved research-design scope.
-Evaluate scientific importance, contribution, comparisons, data feasibility and
-uncertainty at proposal stage. Completed experiments, a reproduced analysis
-and final-manuscript formatting remain due at their actual later gates.
-Preserve real scientific objections and future obligations. An engineering-only
-revise prompts an engineering repair, not a scientific rewrite; its formal
-verdict remains revise until the supported review path changes it.
+Use unchanged official Policy, schemas, independent reviewer and review scope.
+The scientist is a contributor, not that independent reviewer. Keep genuine
+science objections; defer only future execution obligations to their actual gate.
+Routing does not alter a verdict. Reuse saved review results.
 
-The experiment runner's existing task-wide history supplies the revision count
-across restarts and successor generations. This helper checks an ordinal but
-cannot authenticate or increment the runner's history. The runner must reject
-a fourth formal revision cycle before dispatch, including engineering-only
-and mixed formal revise decisions. A technical retry with no new scientific
-review is counted separately; it grants no extra completed review cycle.
-Pure engineering repair need not wake the scientist. All controller, scientist,
-reviewer and failed/retried work counts toward the same experiment allowance;
-do not assume parent usage automatically includes child usage. Reconcile native
-records by session ID to avoid both omissions and double counting.
-
-On pass, stop a policy-only task and deliver the proposal with actual review
-status; a full study continues with the unchanged downstream references.
-On stop or revision exhaustion, deliver the latest proposal and explicit
-remaining issues. Never reopen completed gates or start an extra independent
-review solely to improve formatting. Run statuses and scientific verdicts stay
-distinct.
+The existing task history is authoritative: at most three formal revisions
+after initial review unless a tighter bound applies. Engineering-only formal
+reviews count; technical retries without a new review are separate usage.
+All controller, scientist, reviewer and failed work count toward the shared
+allowance. On pass, stop or exhaustion, deliver the latest science and actual
+status. A policy-only task ends at research-design; a full study continues
+through unchanged downstream references. Never reopen a completed gate.

@@ -188,7 +188,10 @@ checks do not call or mutate the KB backend.
 ## Auto Research External Skill Setup
 
 This experimental branch separates the native engineering controller and a
-continuing scientific contributor through research-design review. Original and
+continuing scientific contributor through research-design review. Scientific
+authors retain the same criteria; the child directly searches and
+reads evidence, while the controller fixes tools and structures free-form output.
+Original and
 delegated experiment installations use exact Git commits; see
 [_docs/runbooks/auto-policy-variants.md](_docs/runbooks/auto-policy-variants.md).
 Downstream stages and the CLI control plane retain their existing contracts.

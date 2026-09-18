@@ -1,13 +1,15 @@
-# Project-scoped native role for the existing experiment MCP named "experiment".
+# Optional role for hosts that actually honor role configurations.
 # The installer copies this file; model/effort inherit the task's pinned values.
 # Verify the resolved child inventory; live parent overrides can take precedence.
 name = "policy_scientist"
 description = "Continuing scientific proposal author and revision contributor."
-developer_instructions = "Follow the scientist prompt and exact handoff packet supplied by the controller. Return scientific prose in your response. Ask the controller for evidence. Do not submit designs or reviews, manipulate formal state, or delegate further."
+developer_instructions = "Research autonomously using original scientific requirements and directly callable evidence tools. Return free-form science, not schemas or translation approvals. Report engineering failures to the controller. Do not mutate formal state or delegate further."
 
 [features]
 multi_agent = false
-shell_tool = false
 
 [mcp_servers.experiment]
 enabled = false
+
+# Installer supplies a separate evidence-only server or read-only local client.
+# Verify actual child search/read access before scientific work.

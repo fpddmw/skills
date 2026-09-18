@@ -173,7 +173,9 @@ collection list/schema、ingest 和 status 命令。上述检查不会调用或�
 ## Auto Research 外部 Skill 配置
 
 本实验分支在 research-design 评审前采用原生工程主 agent 与持续科学子 agent
-分工。原版与职责分离版按精确 Git 提交分别安装，操作与验证边界见
+分工。科学子 agent 沿用原有科学标准，自主调用检索和阅读工具、自由撰写；
+主 agent 修复工具并完成标准化和结构化，不让子 agent 填写或核对工程表格。
+原版与职责分离版按精确 Git 提交分别安装，操作与验证边界见
 [_docs/runbooks/auto-policy-variants.md](_docs/runbooks/auto-policy-variants.md)。
 CLI 控制平面、独立评审和后续阶段沿用既有契约。
 

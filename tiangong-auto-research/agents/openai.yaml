@@ -1,4 +1,4 @@
 interface:
   display_name: "Tiangong Auto Research"
   short_description: "Run native research or prepare a structured issue report"
-  default_prompt: "Use $tiangong-auto-research with a native engineering controller and continuing scientific contributor through the scientific design gate; preserve independent scientific and final publication reviews and portable audit requirements at their applicable stages, and stop at the requested deliverable."
+  default_prompt: "Use $tiangong-auto-research with an autonomous scientific contributor using direct tools and original standards; let the controller repair tools and structure free-form results through the scientific design gate, preserving independent scientific and final publication reviews and portable audit requirements at their applicable stages and stopping at the requested deliverable."

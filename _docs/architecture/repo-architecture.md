@@ -42,8 +42,10 @@ directory with a required `SKILL.md` and optional `scripts/`, `references/`,
 
 This experimental branch adds a pre-research-design native controller/scientist
 handoff. The installed policy-delegation reference and prompt assets define
-roles; an offline helper selects hash-bound working material and projects
-scientific feedback without changing CLI state. Repository `skill-variant.mjs`
+roles; the scientist uses direct evidence tools and original scientific criteria,
+and returns free-form science. The controller owns conversion and validation.
+The v2 offline helper binds scientific standards/tool access and routes scientific
+feedback; it rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
 exports exact committed skill bytes for isolated experiment installations.
 See [the variant runbook](../runbooks/auto-policy-variants.md). Existing CLI
 schemas, independent reviews and downstream phases remain authoritative.
