@@ -17,8 +17,8 @@ checkPaths:
   - Dockerfile.clean-test
   - scripts/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-14
-lastReviewedCommit: 504f7792fef042c49e8f75cbd942c0bc52404b6d
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # Skills Repository Contract

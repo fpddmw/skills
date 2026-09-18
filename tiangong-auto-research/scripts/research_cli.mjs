@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
 import { access, lstat, readFile, realpath } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -8,6 +9,9 @@ import { pathToFileURL } from "node:url";
 
 const MAX_RUNTIME_LOCK_BYTES = 64 * 1024;
 const EXACT_STABLE_SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const EXACT_LOCAL_SEMVER =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-local\.(0|[1-9]\d*)$/;
+const SHA256 = /^[0-9a-f]{64}$/;
 const CLI_PACKAGE = "@tiangong-ai/cli";
 
 class ResolverError extends Error {
@@ -112,8 +116,7 @@ export async function resolveWorkspaceRuntime(workspaceInput) {
     Array.isArray(lock) ||
     lock.schemaVersion !== 1 ||
     lock.packageName !== CLI_PACKAGE ||
-    typeof lock.packageVersion !== "string" ||
-    !EXACT_STABLE_SEMVER.test(lock.packageVersion)
+    typeof lock.packageVersion !== "string"
   ) {
     throw resolverError(
       "AUTO_RESEARCH_RUNTIME_VERSION_INVALID",
@@ -122,10 +125,128 @@ export async function resolveWorkspaceRuntime(workspaceInput) {
     );
   }
 
+  if (EXACT_LOCAL_SEMVER.test(lock.packageVersion)) {
+    return resolveLocalRuntime(workspace, lock);
+  }
+  if (!EXACT_STABLE_SEMVER.test(lock.packageVersion)) {
+    throw resolverError(
+      "AUTO_RESEARCH_RUNTIME_VERSION_INVALID",
+      "The Auto Research runtime lock does not contain a supported exact CLI version.",
+      "Use a reviewed exact stable release, or bind an exact X.Y.Z-local.N package through `research setup local-runtime bind`; tags, ranges, arbitrary paths, and command fragments are forbidden.",
+    );
+  }
+
   return {
     packageName: CLI_PACKAGE,
     packageVersion: lock.packageVersion,
+    packageSpecifier: `${CLI_PACKAGE}@${lock.packageVersion}`,
     source: "runtime-lock",
+  };
+}
+
+async function resolveLocalRuntime(workspace, lock) {
+  if (typeof lock.workspaceId !== "string" || lock.workspaceId.length === 0) {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The local Auto Research runtime lock is not bound to this workspace.",
+      "Rebind the reviewed local package through `research setup local-runtime bind`; do not edit the lock or binding by hand.",
+    );
+  }
+  const control = join(workspace, ".tiangong-research");
+  const bindingPath = join(control, "local-runtime.json");
+  let bindingStat;
+  try {
+    bindingStat = await lstat(bindingPath);
+  } catch {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The local Auto Research runtime binding is missing.",
+      "Invoke the reviewed local package once with `research setup local-runtime bind`; do not substitute an ambient executable.",
+    );
+  }
+  if (
+    bindingStat.isSymbolicLink() ||
+    !bindingStat.isFile() ||
+    bindingStat.size < 2 ||
+    bindingStat.size > MAX_RUNTIME_LOCK_BYTES
+  ) {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The local Auto Research runtime binding must be a bounded regular non-symlink file.",
+      "Restore the CLI-created local-runtime.json or bind the reviewed local package again.",
+    );
+  }
+  let binding;
+  try {
+    binding = JSON.parse(await readFile(bindingPath, "utf8"));
+  } catch {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The local Auto Research runtime binding is not valid JSON.",
+      "Restore the CLI-created local-runtime.json or bind the reviewed local package again.",
+    );
+  }
+  if (
+    binding === null ||
+    typeof binding !== "object" ||
+    Array.isArray(binding) ||
+    binding.schemaVersion !== 1 ||
+    binding.kind !== "tiangong-research-local-runtime" ||
+    binding.packageName !== CLI_PACKAGE ||
+    binding.packageVersion !== lock.packageVersion ||
+    binding.workspaceId !== lock.workspaceId ||
+    typeof binding.packageRelativePath !== "string" ||
+    !/^runtime\/cli-packages\/[0-9a-f]{64}\.tgz$/.test(binding.packageRelativePath) ||
+    typeof binding.packageSha256 !== "string" ||
+    !SHA256.test(binding.packageSha256) ||
+    !binding.packageRelativePath.includes(binding.packageSha256) ||
+    !Number.isSafeInteger(binding.packageBytes) ||
+    binding.packageBytes < 2 ||
+    typeof binding.boundAt !== "string" ||
+    typeof binding.priorPackageVersion !== "string"
+  ) {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The local Auto Research runtime binding does not match the workspace lock.",
+      "Restore the CLI-created binding or run the reviewed local package's bind command again.",
+    );
+  }
+  const packagePath = join(control, ...binding.packageRelativePath.split("/"));
+  let packageStat;
+  try {
+    packageStat = await lstat(packagePath);
+  } catch {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The bound local Auto Research CLI package is missing.",
+      "Rebind the exact reviewed package; do not use an ambient CLI or registry fallback.",
+    );
+  }
+  if (
+    packageStat.isSymbolicLink() ||
+    !packageStat.isFile() ||
+    packageStat.size !== binding.packageBytes
+  ) {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The bound local Auto Research CLI package is not the expected regular file.",
+      "Restore or rebind the exact reviewed package before continuing.",
+    );
+  }
+  const packageBytes = await readFile(packagePath);
+  const actualSha256 = createHash("sha256").update(packageBytes).digest("hex");
+  if (actualSha256 !== binding.packageSha256) {
+    throw resolverError(
+      "AUTO_RESEARCH_LOCAL_RUNTIME_INVALID",
+      "The bound local Auto Research CLI package failed SHA-256 verification.",
+      "Restore or rebind the exact reviewed package before continuing.",
+    );
+  }
+  return {
+    packageName: CLI_PACKAGE,
+    packageVersion: lock.packageVersion,
+    packageSpecifier: packagePath,
+    source: "local-runtime",
   };
 }
 
@@ -187,6 +308,7 @@ async function resolvePlannedRuntime(workspace) {
   return {
     packageName: CLI_PACKAGE,
     packageVersion: plan.cli.version,
+    packageSpecifier: `${CLI_PACKAGE}@${plan.cli.version}`,
     source: "setup-plan",
   };
 }
@@ -249,7 +371,7 @@ async function run() {
   const args = [
     "--yes",
     "--package",
-    `${runtime.packageName}@${runtime.packageVersion}`,
+    runtime.packageSpecifier,
     "--",
     "tiangong-ai",
     ...parsed.command,
@@ -261,6 +383,14 @@ async function run() {
         ...process.env,
         PATH: inheritedPath.length > 0 ? `${runtimeBin}${delimiter}${inheritedPath}` : runtimeBin,
         DO_NOT_TRACK: "1",
+        npm_config_audit: "false",
+        npm_config_fund: "false",
+        npm_config_prefer_offline: "true",
+        npm_config_update_notifier: "false",
+        NPM_CONFIG_AUDIT: "false",
+        NPM_CONFIG_FUND: "false",
+        NPM_CONFIG_PREFER_OFFLINE: "true",
+        NPM_CONFIG_UPDATE_NOTIFIER: "false",
       },
       shell: false,
       stdio: "inherit",

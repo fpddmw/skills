@@ -17,8 +17,8 @@ checkPaths:
   - "*-search/**"
   - "*-download/**"
   - tiangong-auto-research/**
-lastReviewedAt: 2026-09-12
-lastReviewedCommit: c5f8fe3ff43313f69b8deb4d970261c4013c5310
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # 原子数据 Skill 迁移实施计划
