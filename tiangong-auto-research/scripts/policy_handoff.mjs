@@ -35,7 +35,7 @@ async function main() {
   if ((await lstat(input)).isSymbolicLink()) fail('SYMLINK', 'Manifest cannot be a link');
   const m = JSON.parse(await readFile(input, 'utf8'));
   fields(m, ['schemaVersion','workspace','phase','binding','targetSessionId','request','standards','toolAccess','materials','review','findingRoutes','revision']);
-  if (m.schemaVersion !== 2) fail('HANDOFF_VERSION', 'Use v2 with original scientific standards and direct evidence tools; preserve old run packets as history');
+  if (m.schemaVersion !== 3) fail('HANDOFF_VERSION', 'Use v3 with science-only messages and a separate private audit; preserve old packets as history');
   if (m.phase === 'check-translation') fail('SCIENTIST_NO_ENGINEERING', 'Projection and fidelity checks belong to the controller; ask only a concrete scientific question if meaning is unresolved');
   if (!['draft','revise'].includes(m.phase)) fail('INVALID_MANIFEST', 'Unknown phase');
   if (!isAbsolute(m.workspace) || await realpath(m.workspace) !== m.workspace) fail('INVALID_WORKSPACE', 'Use a canonical working directory');
@@ -77,10 +77,13 @@ async function main() {
   for (const kind of m.phase === 'revise' ? ['proposal'] : []) {
     if (materials.filter(x=>x.kind===kind).length !== 1) fail('MATERIAL_PHASE',`Exactly one ${kind} required`);
   }
-  const packet = {schemaVersion:2, authority:'working-handoff-only', formalGateChanged:false,
-    phase:m.phase, ...binding, targetSessionId:m.targetSessionId, binding:m.binding, request, standards,
-    toolAccess:{...access,source:m.toolAccess}, materials};
-  let audit;
+  // The output is the only child-facing object. All transport/control identity
+  // stays in a parent-private audit, including on the initial draft.
+  const packet = {request:request.content, standards:standards.map(x=>x.content),
+    tools:access.instructions, materials:materials.map(x=>x.content)};
+  const audit = {schemaVersion:3, formalGateChanged:false, phase:m.phase,
+    ...binding, targetSessionId:m.targetSessionId, binding:m.binding,
+    request:m.request, standards:m.standards, toolAccess:m.toolAccess, materials:m.materials};
   if (m.phase === 'revise') {
     if (!Number.isInteger(m.revision) || m.revision < 1 || m.revision > 3) fail('REVISION_LIMIT','Supply the task-wide revision ordinal 1..3 from existing run history');
     const source = await load(m.review); const review = JSON.parse(source.content);
@@ -89,25 +92,26 @@ async function main() {
     if (!Array.isArray(m.findingRoutes) || m.findingRoutes.length !== review.findings.length) fail('FINDING_COVERAGE','Route every finding once');
     const seen = new Set();
     for (const route of m.findingRoutes) {
-      fields(route,['index','route','reason']);
+      fields(route,['index','route','reason','message']);
       if (!Number.isInteger(route.index) || route.index < 0 || route.index >= review.findings.length || seen.has(route.index)) fail('FINDING_COVERAGE','Invalid or duplicated finding index');
       if (!['science','engineering','future'].includes(route.route) || !nonempty(route.reason)) fail('INVALID_ROUTE','Route and rationale required');
+      if (route.route === 'science' && !nonempty(route.message)) fail('SCIENCE_MESSAGE','Preserve the substantive objection in ordinary scientific language; keep raw codes and repair instructions in the private audit');
+      if (route.route !== 'science' && route.message !== undefined) fail('INVALID_ROUTE','Only scientific findings have a child-facing message');
       seen.add(route.index);
     }
-    packet.revision = m.revision;
-    packet.scientificFeedback = {decision:review.decision, findings:m.findingRoutes.filter(x=>x.route==='science').map(x=>({index:x.index,finding:review.findings[x.index]}))};
-    audit = {path:source.path,sha256:source.sha256,packetSha256:review.packetSha256,routes:m.findingRoutes};
-    packet.reviewAudit = {sha256:source.sha256,packetSha256:review.packetSha256};
+    packet.scientificFeedback = m.findingRoutes.filter(x=>x.route==='science').map(x=>x.message);
+    audit.revision = m.revision;
+    audit.review = {path:source.path,sha256:source.sha256,packetSha256:review.packetSha256,routes:m.findingRoutes,raw:review};
   } else if (m.review !== undefined || m.findingRoutes !== undefined || m.revision !== undefined) fail('MATERIAL_PHASE','Review fields are only for revision');
   const promptPath = resolve(dirname(fileURLToPath(import.meta.url)), '../assets/policy-delegation/scientist.md');
   packet.prompt = await readFile(promptPath,'utf8');
   packet.prompt += m.phase === 'revise'
-    ? '\nAddress scientific findings in the same proposal; acquire evidence directly as needed. Explain scientific changes and disagreements in prose. An empty scientific list requires no rewrite.'
-    : '\nUse the original scientific standards and directly callable tools to investigate this question. Choose searches and evidence yourself; return scientific prose in the form that best communicates your findings and proposal.';
+    ? '\nConsider the scientific feedback and explain your response, including any disagreement. Follow up with further research as useful.'
+    : '\nInvestigate the question using the supplied research requirements and tools. Choose your own approach.';
   const auditPath = output+'.audit.json';
-  if(audit) await writeFile(auditPath,JSON.stringify(audit,null,2)+'\n',{flag:'wx',mode:0o600});
+  await writeFile(auditPath,JSON.stringify(audit,null,2)+'\n',{flag:'wx',mode:0o600});
   try { await writeFile(output,JSON.stringify(packet,null,2)+'\n',{flag:'wx',mode:0o600}); }
-  catch(error) { if(audit) await unlink(auditPath); throw error; }
-  process.stdout.write(JSON.stringify({output,sha256:hash(await readFile(output)),auditPath:audit?auditPath:null,formalGateChanged:false})+'\n');
+  catch(error) { await unlink(auditPath); throw error; }
+  process.stdout.write(JSON.stringify({output,sha256:hash(await readFile(output)),auditPath,formalGateChanged:false})+'\n');
 }
 main().catch(error=>{process.stderr.write(error.message+'\n');process.exitCode=1;});

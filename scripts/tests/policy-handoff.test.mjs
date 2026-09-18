@@ -27,7 +27,7 @@ async function fixture(t) {
   });
   const standards = await file('accepted-scientific-standards.md', 'Original scientific requirements, including contrary evidence and independent units.');
   const access = await file('scientific-tool-access.json', {schemaVersion:1, scientistSessionId:'native-child-real-1', transport:'native-tools', operations:['evidence_search','evidence_read'], instructions:'Call the evidence tools directly; send engineering failures to the controller.'});
-  const manifest = { schemaVersion: 2, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, standards:[standards], toolAccess:access, materials: [] };
+  const manifest = { schemaVersion: 3, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, standards:[standards], toolAccess:access, materials: [] };
   let runCount = 0;
   async function run(m = manifest) {
     const n = ++runCount; const input = join(workspace, `input-${n}.json`); const output = join(workspace, `handoff-${n}.json`);
@@ -44,17 +44,18 @@ test('installed handoff exposes only selected science, keeps exact source identi
   const evidence = await f.file('paper.txt', 'Observed relation and its uncertainty.');
   f.manifest.materials = [{ kind: 'evidence', ...evidence }];
   const r = await f.run(); assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.packet.targetSessionId, 'native-child-real-1');
-  assert.equal(r.packet.model, 'configured-model');
-  assert.equal(r.packet.request.sha256, f.manifest.request.sha256);
-  assert.equal(r.packet.materials[0].content, 'Observed relation and its uncertainty.');
+  const audit = JSON.parse(await readFile(r.output+'.audit.json','utf8'));
+  assert.equal(audit.targetSessionId, 'native-child-real-1');
+  assert.equal(audit.model, 'configured-model');
+  assert.equal(audit.request.sha256, f.manifest.request.sha256);
+  assert.equal(r.packet.materials[0], 'Observed relation and its uncertainty.');
   assert.doesNotMatch(JSON.stringify(r.packet), /DO_NOT_EXPOSE_SCHEMA_OR_SECRET/);
-  assert.equal(r.packet.authority, 'working-handoff-only');
-  assert.equal(r.packet.phase, 'draft');
-  assert.equal(r.packet.formalGateChanged, false);
-  assert.equal(r.packet.standards[0].content, 'Original scientific requirements, including contrary evidence and independent units.');
-  assert.deepEqual(r.packet.toolAccess.operations,['evidence_search','evidence_read']);
-  assert.equal(r.packet.toolAccess.scientistSessionId,'native-child-real-1');
+  assert.equal(audit.phase, 'draft');
+  assert.equal(audit.formalGateChanged, false);
+  assert.equal(r.packet.standards[0], 'Original scientific requirements, including contrary evidence and independent units.');
+  assert.deepEqual(Object.keys(r.packet).sort(), ['materials','prompt','request','standards','tools']);
+  assert.doesNotMatch(JSON.stringify(r.packet), /native-child-real-1|host-real-1|configured-model|sha256|targetSessionId|formalGateChanged/);
+  assert.ok(!JSON.stringify(r.packet).includes(f.workspace));
 });
 
 test('rejects stale scientific bytes, unintended recipient, same-session roles and unknown payload fields', async t => {
@@ -79,12 +80,16 @@ test('review routing is exhaustive and preserves scientific finding text without
   ], boundedRecommendation: 'Revise scientific design; preserve future obligations.' });
   const prior = await f.file('proposal.md', 'Current scientific proposal.');
   const m = { ...f.manifest, phase: 'revise', revision: 1, materials: [{ kind: 'proposal', ...prior }], review,
-    findingRoutes: [ { index: 0, route: 'science', reason: 'Changes identifiability.' }, { index: 1, route: 'future', reason: 'Implementation is due at pilot.' }, { index: 2, route: 'engineering', reason: 'Locator serialization.' } ] };
+    findingRoutes: [ { index: 0, route: 'science', reason: 'Changes identifiability.', message:'The crossed control does not separate the competing source mechanisms.' }, { index: 1, route: 'future', reason: 'Implementation is due at pilot.' }, { index: 2, route: 'engineering', reason: 'Locator serialization.' } ] };
   const r = await f.run(m); assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.packet.scientificFeedback.findings[0].finding, JSON.parse(await readFile(review.path)).findings[0]);
-  assert.equal(JSON.parse(await readFile(r.output+'.audit.json','utf8')).routes.length, 3);
-  assert.equal(r.packet.reviewAudit.sha256, review.sha256);
-  assert.equal(r.packet.scientificFeedback.decision, 'revise');
+  assert.deepEqual(r.packet.scientificFeedback, ['The crossed control does not separate the competing source mechanisms.']);
+  const audit=JSON.parse(await readFile(r.output+'.audit.json','utf8'));
+  assert.equal(audit.review.routes.length, 3);
+  assert.equal(audit.review.sha256, review.sha256);
+  assert.deepEqual(audit.review.raw,JSON.parse(await readFile(review.path)));
+  assert.doesNotMatch(JSON.stringify(r.packet), /MECHANISM|control-1|packetSha256|decision|revision/);
+  const absent=await f.run({...m,findingRoutes:m.findingRoutes.map(({message,...x})=>x)});
+  assert.notEqual(absent.status,0);assert.match(absent.stderr,/SCIENCE_MESSAGE/);
   assert.doesNotMatch(JSON.stringify(r.packet.scientificFeedback), /Repair object locator syntax/);
   assert.doesNotMatch(JSON.stringify(r.packet), /Locator serialization|Implementation is due at pilot|Repair object locator syntax/);
   for (const routes of [m.findingRoutes.slice(1), [...m.findingRoutes, m.findingRoutes[0]], m.findingRoutes.map(x => ({ ...x, index: x.index + 1 }))]) {
@@ -128,9 +133,12 @@ test('draft refuses missing original standards or a parent-only/tool-mutation ch
   }
 });
 
-test('existing v1 handoffs fail clearly instead of silently retaining message-only science', async t => {
-  const f=await fixture(t);const bad=await f.run({...f.manifest,schemaVersion:1});
-  assert.notEqual(bad.status,0);assert.match(bad.stderr,/HANDOFF_VERSION/);
+test('old handoffs fail clearly instead of silently exposing framework bookkeeping', async t => {
+  const f=await fixture(t);
+  for(const schemaVersion of [1,2]) {
+    const bad=await f.run({...f.manifest,schemaVersion});
+    assert.notEqual(bad.status,0);assert.match(bad.stderr,/HANDOFF_VERSION/);
+  }
 });
 
 test('rejects control-store, out-of-workspace and symlink reads, and never overwrites an output', async t => {

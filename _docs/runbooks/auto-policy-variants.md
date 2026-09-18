@@ -123,7 +123,7 @@ child tools。配置依据为[官方子 agent 文档](https://learn.chatgpt.com/
 架构、开发、文档标准及文档索引。CLI 机器契约和默认 Policy pack 不变；
 职责细节以安装包内 `references/policy-delegation.md` 为唯一工作说明。
 
-v2 使用 handoff schemaVersion 2，只有 draft/revise。v1 和 check-translation
+当前 v3 使用 handoff schemaVersion 3，只有 draft/revise。v1/v2 和 check-translation
 会明确报错，防止新运行默默沿用旧实验逻辑。工具清单/哈希只是可核验声明，
 真实子会话的调用记录才证明可用性。控制器独立做科学文字到正式字段的对应
 检查；只有缺失科学决策时才用自然语言询问作者，不转发工程表格或校验日志。
@@ -132,6 +132,24 @@ v2 使用 handoff schemaVersion 2，只有 draft/revise。v1 和 check-translati
 client—服务—既有网关接口；独立原生mock探针验证子agent可调用该client。
 这些工程检查不证明科学质量提升。正式新批仍需绑定新commit和新工作区，
 在真实证据网关通过预检后才启动；历史生产和最终评价保持终态。
+
+### v3 子 agent 上下文核验修正
+
+旧开发题事件记录未见科学子 agent 主动读取 Skill，但它接收并处理了哈希核对、
+完整工程诊断和字段修复。v2 的直接工具探针仅证明工具可达，其提示词与实际
+科研启动不同；v2 交接仍含框架角色、会话绑定与审阅元数据。因此该探针不能
+作为子 agent 无需理解 Auto Research 的验收。
+
+v3 将子 agent 的提示缩为科学探索、自由表达与工具故障反馈；全部绑定、哈希、
+阶段、审阅原件及分流依据留在父侧 audit。主进程提取原文中的科学要求并保留
+完整出处/省略映射，向子 agent 传递科学内容，不传整本流程手册。科学评语保留
+全部实质质疑，改为自然语言并保存对应原评语，避免把字段修复任务发回作者。
+
+运行适配还必须检查真实子会话继承的说明、自动 skill 发现、祖先 AGENTS、
+可读目录和工具错误。子 agent 的工作目录仅含科学任务、材料和工具；父侧
+安装清单及审计目录不可读。旧 v2 prepare_channel 的父工作区读权限与可见
+installation.json 不满足这一资格。须在新适配上验收，不能因本次消息构造
+测试通过就宣称宿主已实现隔离。此次没有启动或重开已完成的开发题。
 
 ### 2026-09-18 v2 修订验收
 

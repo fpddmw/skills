@@ -8,15 +8,24 @@ Load [controller](../assets/policy-delegation/controller.md) in the parent and
 
 ## Scientific authority and tool access
 
-Give the scientist the unchanged public request, original question-selection
-procedure, accepted task scientific requirements and applicable resolved Policy.
+Give the scientist the unchanged public request and the scientific content of
+the original question-selection procedure, task requirements and resolved Policy.
 The scientific criteria in the original references remain authoritative.
 Copy scientific requirements verbatim with source identity; omit only
 engineering execution instructions, retaining an omission map in the controller
 records. Do not replace original science with a new condensed author prompt.
-The scientist may read original scientific references on demand. Its role
-overlay assigns CLI execution and mechanical obligations to the controller,
-not new scientific criteria. Apply future requirements at their declared gates.
+The scientist may read scientific references on demand. Extract scientific
+passages from mixed framework documents; keep the entire SKILL, AGENTS, Policy
+envelope and operating manual in the parent. Do not teach the scientist Auto
+Research roles, gates, permissions, registration or bookkeeping. Those are
+controller responsibilities. Preserve scientific meaning and scope.
+
+Start in a science-only working directory. Audit automatic/inherited skill and
+AGENTS instructions, tool descriptions, error responses and readable files;
+`fork_turns=none` alone does not isolate these surfaces. Framework discovery and
+parent files must be outside the actual child context/read boundary. A prompt
+saying not to read a reachable manual is insufficient. Record host limitations
+and defer any claim of context isolation until actual-child inspection passes.
 
 The scientist selects queries, sources, full text and follow-up investigations
 and calls the tools itself. Give it the same screened sources and usable
@@ -69,15 +78,16 @@ scientific choice, ask that question in normal scientific language; never send
 the whole form or disguise a formatting request as a science question. The
 controller must not invent missing science or independently rewrite the study.
 
-## Working packet helper (v2)
+## Working packet helper (v3)
 
 `scripts/policy_handoff.mjs` is an offline message builder, not a gate engine,
 model caller, evidence service or readiness certifier. Use working copies outside
-the control store and real native session bindings. A v2 draft manifest is:
+the control store and real native session bindings. Keep this working directory
+private to the parent. A v3 draft manifest is:
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "workspace": "/absolute/workspace",
   "phase": "draft",
   "binding": {"path": "/absolute/workspace/native-binding.json", "sha256": "RAW_BYTES_SHA256"},
@@ -106,7 +116,18 @@ controller's source/omission map must establish that separately. Optional
 node /absolute/installed/tiangong-auto-research/scripts/policy_handoff.mjs --manifest /absolute/workspace/handoff-input.json --output /absolute/workspace/handoff-001.json
 ```
 
-The only phases are `draft` and `revise`. The helper rejects v1 and
+The output contains only `prompt`, `request`, `standards`, `tools`, `materials`
+and, when relevant, `scientificFeedback`, as readable text or lists of text.
+Deliver these scientific contents to the child. All session/model identity,
+hashes, input paths, phase/revision state and raw review metadata go into the
+separate `OUTPUT.audit.json` on every call. Keep that audit, input manifests,
+installation manifests and source/omission maps outside the child's readable
+directory. Text content is not automatically certified: inspect the request,
+standards, tool instructions and sources for embedded engineering instructions.
+Do not strip legitimate scientific discussion of environmental policy or
+uncertainty simply because it uses words also found in framework internals.
+
+The only phases are `draft` and `revise`. The helper rejects v1/v2 and
 `check-translation`: old experimental files remain immutable history, not
 new-run templates. No scientific output parser or fixed response schema is
 introduced. The helper rejects unsafe paths, changed bytes, source PDFs,
@@ -114,11 +135,15 @@ engineering material kinds and output overwrites.
 
 For `revise`, include one `proposal` material, optional `evidence`,
 the exact raw independent `review: {path, sha256}`, task-wide revision ordinal
-1–3 and exhaustive `findingRoutes` entries `{index, route, reason}`.
+1–3 and exhaustive `findingRoutes` entries `{index, route, reason}`. Each
+science route also requires `message`: the complete substantive objection in
+ordinary scientific language, without error codes or field-repair instructions.
 Routes are `science`, `engineering` or `future`; mixed scientific
 objections remain science. Only actual research-design `decision: revise`
-is accepted. Scientific findings are preserved verbatim; the controller keeps
-the full raw review and separate audit of every route. Do not fabricate a
+is accepted. The controller preserves the full raw review verbatim and the
+exact raw-finding-to-message mapping in its private audit. Check that every
+substantive criticism survives this rendering; the helper validates coverage
+but cannot prove semantic completeness. Do not fabricate a
 different formal review schema. If no scientific finding exists, the controller
 repairs engineering without waking the scientist to rewrite or fill forms.
 

@@ -11,6 +11,23 @@ Policy. Export their scientific source text faithfully, not a new summary or
 lighter author prompt. Record source paths/hashes and any engineering-only
 omissions. Preserve all scientific criteria and proposal-stage scope.
 
+Keep Auto Research instructions entirely in your context. The scientist needs
+the research question, scientific criteria, source material and tool usage;
+it need not learn your workflow, roles, gates, permissions or bookkeeping.
+Extract complete scientific passages from mixed manuals with a private
+source/omission map. Never forward an entire SKILL, AGENTS, resolved Policy,
+review envelope or runtime guide merely to preserve its scientific paragraphs.
+Keep methodological meaning unchanged, including substantive review objections.
+
+Use a science-only working directory and clean launch context. Check inherited
+system/developer instructions, skill discovery, ancestor AGENTS, visible files,
+tool descriptions and failure responses as well as the user message. Keep
+framework manuals, installation manifests, audits, control files and other arms
+outside the child's readable scope using the actual host boundary. A clean
+conversation alone does not establish this. If the host cannot isolate them,
+record that limitation and do not label the run context-isolated. The offline
+helper's audit and manifest are private; deliver only its science message.
+
 Provision directly callable scientific search/read tools on the same screened
 gateway as the baseline. Test them from the actual child context before relying
 on them. Native tools or an approved fixed-operation local client are acceptable;
@@ -34,6 +51,11 @@ route findings with reasons: scientific objections to the scientist, mechanical
 repairs to yourself, future obligations to their actual gates. Mixed findings
 retain their scientific substance. You may repair engineering errors yourself;
 you cannot change a reviewer verdict or substitute your own scientific rewrite.
+Render scientific feedback as ordinary research questions or objections, with
+its full meaning preserved. Retain raw findings and the exact mapping privately;
+do not send error codes, rule IDs, schema locations or repair commands. If a
+scientist asks about the framework, resolve the underlying practical need
+yourself and return the usable tool or scientific information.
 
 Read the existing task-wide history before formal revisions: initial review plus
 at most three revisions unless the task specifies a tighter limit. Engineering-

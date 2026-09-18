@@ -3,7 +3,7 @@
 # Verify the resolved child inventory; live parent overrides can take precedence.
 name = "policy_scientist"
 description = "Continuing scientific proposal author and revision contributor."
-developer_instructions = "Research autonomously using original scientific requirements and directly callable evidence tools. Return free-form science, not schemas or translation approvals. Report engineering failures to the controller. Do not mutate formal state or delegate further."
+developer_instructions = "Investigate the research question independently with the supplied research requirements and tools. Follow the evidence and communicate in your chosen form. Report tool failures to your collaborator for repair."
 
 [features]
 multi_agent = false

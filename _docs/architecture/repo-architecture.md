@@ -44,8 +44,10 @@ This experimental branch adds a pre-research-design native controller/scientist
 handoff. The installed policy-delegation reference and prompt assets define
 roles; the scientist uses direct evidence tools and original scientific criteria,
 and returns free-form science. The controller owns conversion and validation.
-The v2 offline helper binds scientific standards/tool access and routes scientific
-feedback; it rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
+The v3 offline helper keeps binding, provenance and review envelopes in a
+parent-private audit and emits only scientific content and tool usage for the
+child. Host adapters must separately verify inherited instructions and file
+visibility. It rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
 exports exact committed skill bytes for isolated experiment installations.
 See [the variant runbook](../runbooks/auto-policy-variants.md). Existing CLI
 schemas, independent reviews and downstream phases remain authoritative.

@@ -81,8 +81,8 @@ For the policy-stage experimental branch, see
 suite even when a regression is RED; the runner accumulates failures so the
 complete academic-paper-download discovery still executes before returning
 nonzero. Branch export and working-packet tests do not launch research models.
-The v2 packet regression also requires unchanged scientific standards, a bound
-direct evidence channel and rejection of scientist-facing engineering forms.
+The v3 packet regression requires scientific standards, a bound direct evidence
+channel, private audit metadata and rejection of scientist-facing engineering forms.
 Host tool usability requires a separate actual-child canary; report a mock corpus
 as mock, and distinguish transport readiness from scientific performance.
 
