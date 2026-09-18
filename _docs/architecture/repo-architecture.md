@@ -13,8 +13,8 @@ checkPaths:
   - README.zh-CN.md
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-14
-lastReviewedCommit: 504f7792fef042c49e8f75cbd942c0bc52404b6d
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # Skills Repository Architecture
@@ -39,6 +39,14 @@ directory with a required `SKILL.md` and optional `scripts/`, `references/`,
 - `*/agents/**`: generated agent configuration files.
 
 ## Runtime Shape
+
+This experimental branch adds a pre-research-design native controller/scientist
+handoff. The installed policy-delegation reference and prompt assets define
+roles; an offline helper selects hash-bound working material and projects
+scientific feedback without changing CLI state. Repository `skill-variant.mjs`
+exports exact committed skill bytes for isolated experiment installations.
+See [the variant runbook](../runbooks/auto-policy-variants.md). Existing CLI
+schemas, independent reviews and downstream phases remain authoritative.
 
 Skills are consumed by external agent runtimes through the `skills` CLI or by
 copy/symlink installation. Some skills require environment variables for

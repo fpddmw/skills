@@ -13,8 +13,8 @@ checkPaths:
   - README.zh-CN.md
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-13
-lastReviewedCommit: 7d8758dd19b53bd6fed89beaed7b8e4e127f5576
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # Tiangong AI Skills
@@ -186,6 +186,12 @@ metadata dry-run, collection list/schema, ingest, and status surfaces. These
 checks do not call or mutate the KB backend.
 
 ## Auto Research External Skill Setup
+
+This experimental branch separates the native engineering controller and a
+continuing scientific contributor through research-design review. Original and
+delegated experiment installations use exact Git commits; see
+[_docs/runbooks/auto-policy-variants.md](_docs/runbooks/auto-policy-variants.md).
+Downstream stages and the CLI control plane retain their existing contracts.
 
 Use `npx skills` directly for ordinary Skill management. For an Auto Research
 workspace, prefer the CLI's guarded setup layer: it still uses the exact pinned

@@ -6,6 +6,12 @@ reviewable submission candidate; no policy or reviewer can guarantee acceptance.
 
 ## Initialize Policy before project admission
 
+For proposal-stage work, first follow
+[native policy-stage delegation](policy-delegation.md). Policy approval binds
+the standards stack; the separate research-design review evaluates the planned
+study. Apply later evidence, computation and manuscript requirements at their
+declared gates. A proposal-only task stops after its design review delivery.
+
 Run the guided Policy Wizard only after project-scoped setup is `READY` and the
 installed orchestrator matches the immutable setup plan:
 

@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtemp, mkdir, writeFile, readFile, cp, symlink, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+
+// Real copied installation and files; no provider, CLI, credentials or model calls.
+const root = resolve('tiangong-auto-research');
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+async function fixture(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'policy-handoff-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const installed = join(dir, 'installed');
+  await cp(root, installed, { recursive: true });
+  const workspace = join(dir, 'study'); await mkdir(workspace);
+  async function file(name, content) {
+    const bytes = typeof content === 'string' ? content : JSON.stringify(content);
+    const path = join(workspace, name); await writeFile(path, bytes);
+    return { path, sha256: digest(bytes) };
+  }
+  const request = await file('request.md', 'Explain when two competing mechanisms produce different responses. Null results are admissible.');
+  const binding = await file('native-binding.json', {
+    controllerSessionId: 'host-real-1', scientistSessionId: 'native-child-real-1',
+    producerFamily: 'codex', model: 'configured-model', reasoningEffort: 'low',
+  });
+  const manifest = { schemaVersion: 1, workspace, phase: 'draft', binding, targetSessionId: 'native-child-real-1', request, materials: [] };
+  let runCount = 0;
+  async function run(m = manifest) {
+    const n = ++runCount; const input = join(workspace, `input-${n}.json`); const output = join(workspace, `handoff-${n}.json`);
+    await writeFile(input, JSON.stringify(m));
+    const result = spawnSync(process.execPath, [join(installed, 'scripts/policy_handoff.mjs'), '--manifest', input, '--output', output], { encoding: 'utf8' });
+    return { ...result, output, packet: result.status === 0 ? JSON.parse(await readFile(output, 'utf8')) : null };
+  }
+  return { dir, installed, workspace, file, manifest, run };
+}
+
+test('installed handoff exposes only selected science, keeps exact source identity, and launches nothing', async t => {
+  const f = await fixture(t);
+  await f.file('engineering-secret.txt', 'DO_NOT_EXPOSE_SCHEMA_OR_SECRET');
+  const evidence = await f.file('paper.txt', 'Observed relation and its uncertainty.');
+  f.manifest.materials = [{ kind: 'evidence', ...evidence }];
+  const r = await f.run(); assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.packet.targetSessionId, 'native-child-real-1');
+  assert.equal(r.packet.model, 'configured-model');
+  assert.equal(r.packet.request.sha256, f.manifest.request.sha256);
+  assert.equal(r.packet.materials[0].content, 'Observed relation and its uncertainty.');
+  assert.doesNotMatch(JSON.stringify(r.packet), /DO_NOT_EXPOSE_SCHEMA_OR_SECRET/);
+  assert.equal(r.packet.authority, 'working-handoff-only');
+  assert.equal(r.packet.phase, 'draft');
+  assert.equal(r.packet.formalGateChanged, false);
+});
+
+test('rejects stale scientific bytes, unintended recipient, same-session roles and unknown payload fields', async t => {
+  const f = await fixture(t);
+  let r = await f.run({ ...f.manifest, targetSessionId: 'different-child' });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /RECIPIENT_MISMATCH/);
+  r = await f.run({ ...f.manifest, engineeringPrompt: 'override scientist' });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /UNKNOWN_FIELD/);
+  const same = await f.file('same-session.json', { controllerSessionId: 'same', scientistSessionId: 'same', producerFamily: 'codex', model: 'configured-model', reasoningEffort: 'low' });
+  r = await f.run({ ...f.manifest, binding: same, targetSessionId: 'same' });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /SEPARATE_SESSIONS/);
+  await writeFile(f.manifest.request.path, 'altered after binding');
+  r = await f.run(); assert.notEqual(r.status, 0); assert.match(r.stderr, /HASH_MISMATCH/);
+});
+
+test('review routing is exhaustive and preserves scientific finding text without returning engineering instructions', async t => {
+  const f = await fixture(t);
+  const review = await f.file('review.json', { schemaVersion: 1, role: 'research-design', decision: 'revise', packetSha256: 'a'.repeat(64), findings: [
+    { code: 'MECHANISM', severity: 'warning', message: 'The crossed control does not separate the competing source mechanisms.', evidenceIds: ['control-1'] },
+    { code: 'PENDING', severity: 'note', message: 'Bind future code at pilot.', evidenceIds: ['model-1'] },
+    { code: 'SCHEMA', severity: 'warning', message: 'Repair object locator syntax.', evidenceIds: ['object-1'] },
+  ], boundedRecommendation: 'Revise scientific design; preserve future obligations.' });
+  const prior = await f.file('proposal.md', 'Current scientific proposal.');
+  const m = { ...f.manifest, phase: 'revise', revision: 1, materials: [{ kind: 'proposal', ...prior }], review,
+    findingRoutes: [ { index: 0, route: 'science', reason: 'Changes identifiability.' }, { index: 1, route: 'future', reason: 'Implementation is due at pilot.' }, { index: 2, route: 'engineering', reason: 'Locator serialization.' } ] };
+  const r = await f.run(m); assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.packet.scientificFeedback.findings[0].finding, JSON.parse(await readFile(review.path)).findings[0]);
+  assert.equal(JSON.parse(await readFile(r.output+'.audit.json','utf8')).routes.length, 3);
+  assert.equal(r.packet.reviewAudit.sha256, review.sha256);
+  assert.equal(r.packet.scientificFeedback.decision, 'revise');
+  assert.doesNotMatch(JSON.stringify(r.packet.scientificFeedback), /Repair object locator syntax/);
+  assert.doesNotMatch(JSON.stringify(r.packet), /Locator serialization|Implementation is due at pilot|Repair object locator syntax/);
+  for (const routes of [m.findingRoutes.slice(1), [...m.findingRoutes, m.findingRoutes[0]], m.findingRoutes.map(x => ({ ...x, index: x.index + 1 }))]) {
+    const bad = await f.run({ ...m, findingRoutes: routes }); assert.notEqual(bad.status, 0); assert.match(bad.stderr, /FINDING_COVERAGE/);
+  }
+  const stop = await f.file('stop.json', { ...JSON.parse(await readFile(review.path)), decision: 'stop' });
+  const bad = await f.run({ ...m, review: stop }); assert.notEqual(bad.status, 0); assert.match(bad.stderr, /NOT_REVISE/);
+  const over = await f.run({ ...m, revision: 4 }); assert.notEqual(over.status, 0); assert.match(over.stderr, /REVISION_LIMIT/);
+  const missing = await f.run({ ...m, revision: undefined }); assert.notEqual(missing.status, 0); assert.match(missing.stderr, /REVISION_LIMIT/);
+});
+
+test('rejects binary source documents and draft material contaminated by a prior proposal', async t => {
+  const f = await fixture(t);
+  const pdf = await f.file('source.pdf', '%PDF-1.7 raw source');
+  let bad = await f.run({...f.manifest, materials:[{kind:'evidence', ...pdf}]});
+  assert.notEqual(bad.status,0); assert.match(bad.stderr,/PARSED_TEXT_REQUIRED/);
+  const prior = await f.file('old-answer.md','Another experimental arm answer');
+  bad = await f.run({...f.manifest, materials:[{kind:'proposal', ...prior}]});
+  assert.notEqual(bad.status,0); assert.match(bad.stderr,/MATERIAL_PHASE/);
+});
+
+test('translation check binds exact proposal and engineering projection without granting an approval', async t => {
+  const f = await fixture(t);
+  const proposal = await f.file('proposal.md', 'Distinguish source reduction and transformation.');
+  const translation = await f.file('design.json', { claims: ['source reduction'], controls: ['separate transformation'] });
+  const r = await f.run({ ...f.manifest, phase: 'check-translation', materials: [{ kind: 'proposal', ...proposal }, { kind: 'translation', ...translation }] });
+  assert.equal(r.status, 0, r.stderr); assert.equal(r.packet.materials[1].sha256, translation.sha256);
+  assert.equal(r.packet.formalGateChanged, false);
+  assert.match(r.packet.prompt, /scientific meaning/i);
+  const bad = await f.run({ ...f.manifest, materials: [{ kind: 'translation', ...translation }] });
+  assert.notEqual(bad.status, 0); assert.match(bad.stderr, /MATERIAL_PHASE/);
+});
+
+test('rejects control-store, out-of-workspace and symlink reads, and never overwrites an output', async t => {
+  const f = await fixture(t);
+  await mkdir(join(f.workspace, '.tiangong-research'));
+  const forbiddenPath = join(f.workspace, '.tiangong-research', 'object.txt'); await writeFile(forbiddenPath, 'internal');
+  let r = await f.run({ ...f.manifest, materials: [{ kind: 'evidence', path: forbiddenPath, sha256: digest('internal') }] });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /CONTROL_PATH/);
+  const outside = join(f.dir, 'outside.txt'); await writeFile(outside, 'outside');
+  r = await f.run({ ...f.manifest, request: { path: outside, sha256: digest('outside') } });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /OUTSIDE_WORKSPACE/);
+  const link = join(f.workspace, 'linked.txt'); await symlink(f.manifest.request.path, link);
+  r = await f.run({ ...f.manifest, request: { path: link, sha256: f.manifest.request.sha256 } });
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /SYMLINK/);
+  const input = join(f.workspace, 'retry.json'); await writeFile(input, JSON.stringify(f.manifest));
+  const output = join(f.workspace, 'kept.json'); await writeFile(output, 'KEEP');
+  const retry = spawnSync(process.execPath, [join(f.installed, 'scripts/policy_handoff.mjs'), '--manifest', input, '--output', output], { encoding: 'utf8' });
+  assert.notEqual(retry.status, 0); assert.equal(await readFile(output, 'utf8'), 'KEEP');
+});
+
+test('all pre-policy entrances route to the installed delegation reference and packaged prompts', async t => {
+  const f = await fixture(t);
+  const ref = join(f.installed, 'references/policy-delegation.md');
+  for (const entry of ['SKILL.md', 'references/scientific-design.md', 'references/publication-policy.md']) {
+    const body = await readFile(join(f.installed, entry), 'utf8');
+    const links = [...body.matchAll(/\[[^\]]+\]\(([^\s)]+)\)/g)].map(x => resolve(join(f.installed, entry, '..'), x[1].split('#')[0]));
+    assert.ok(links.includes(ref), `Missing installed role route from ${entry}`);
+  }
+  for (const role of ['controller', 'scientist']) assert.ok((await readFile(join(f.installed, `assets/policy-delegation/${role}.md`), 'utf8')).length > 100);
+});

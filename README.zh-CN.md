@@ -13,8 +13,8 @@ checkPaths:
   - README.md
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-13
-lastReviewedCommit: 7d8758dd19b53bd6fed89beaed7b8e4e127f5576
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # 天工 AI Skills
@@ -171,6 +171,11 @@ npx --yes --package "@tiangong-ai/cli@0.0.48" -- tiangong-ai kb --help
 collection list/schema、ingest 和 status 命令。上述检查不会调用或修改 KB 后端。
 
 ## Auto Research 外部 Skill 配置
+
+本实验分支在 research-design 评审前采用原生工程主 agent 与持续科学子 agent
+分工。原版与职责分离版按精确 Git 提交分别安装，操作与验证边界见
+[_docs/runbooks/auto-policy-variants.md](_docs/runbooks/auto-policy-variants.md)。
+CLI 控制平面、独立评审和后续阶段沿用既有契约。
 
 普通 Skill 管理可以直接使用 `npx skills`。Auto Research workspace 应优先使用
 CLI 的防呆 setup 层：底层仍调用精确锁定的 `skills` CLI，同时额外绑定来源

@@ -8,6 +8,12 @@ does not create the study design or launch a nested producer.
 
 ## Design before search
 
+For this branch's pre-gate work, follow
+[native policy-stage delegation](policy-delegation.md): the scientist authors
+the proposal, the controller translates it into the CLI schema, and the
+scientist checks the exact projection before formal submission. The controller
+retains responsible producer identity; preserve the real child contribution.
+
 Start with the approved Research Policy and inspect the closed schema:
 
 ```bash

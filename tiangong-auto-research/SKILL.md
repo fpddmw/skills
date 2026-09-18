@@ -99,6 +99,11 @@ detailed stop and recovery rules.
 
 ## Route to the right reference
 
+- For proposal authorship through the research-design gate, first read
+  [references/policy-delegation.md](references/policy-delegation.md). In this
+  experimental branch the native controller handles engineering and one
+  continuing native scientist handles the proposal and scientific revisions.
+  A policy-only request ends at that gate; downstream research stays unchanged.
 - Read [references/setup.md](references/setup.md) for a new or clean directory,
   the guided Wizard, non-interactive setup, updates, or recovery.
 - Read [references/external-skills.md](references/external-skills.md) before

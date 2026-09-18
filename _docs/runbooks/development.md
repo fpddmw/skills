@@ -17,8 +17,8 @@ checkPaths:
   - scripts/**
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-14
-lastReviewedCommit: 504f7792fef042c49e8f75cbd942c0bc52404b6d
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
 # Skills Development Runbook
@@ -75,6 +75,12 @@ declared `requiredFeatures`; they do not compare package versions or digests. Us
 the resulting repository artifact is not installed with each Skill.
 
 ## Validation
+
+For the policy-stage experimental branch, see
+[Auto Research variants](auto-policy-variants.md). Run every clean-container
+suite even when a regression is RED; the runner accumulates failures so the
+complete academic-paper-download discovery still executes before returning
+nonzero. Branch export and working-packet tests do not launch research models.
 
 Run:
 

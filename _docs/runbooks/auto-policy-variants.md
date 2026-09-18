@@ -1,0 +1,112 @@
+---
+docType: runbook
+scope: repo
+status: current
+authoritative: true
+owner: skills
+language: zh-CN
+whenToUse: "When preparing isolated original and delegated Auto Research experiments."
+whenToUpdate: "When branch export, native role activation or policy handoff changes."
+checkPaths:
+  - scripts/skill-variant.mjs
+  - scripts/tests/policy-handoff.test.mjs
+  - scripts/tests/skill-variant.test.mjs
+  - tiangong-auto-research/**
+lastReviewedAt: 2026-09-18
+lastReviewedCommit: 5e692461708a4e02c1012086a59d2bd75da99673
+---
+
+# Policy 阶段权责分离实验版本
+
+## 设计和比较边界
+
+原版基线为 2026-09-18 核对的官方
+`https://github.com/tiangong-ai/agent-skills` 主分支提交
+`5e692461708a4e02c1012086a59d2bd75da99673`。这是新的官方原版对照，
+与旧实验的本地兼容版本分开标识。新版从同一提交派生，改动限定在
+研究方案至 `research-design` gate 的原生宿主分工；CLI、独立评审、
+已完成 gate 和后续阶段仍使用现行契约。
+
+共同工程兼容层单独记录：复用已有的文件系统时钟修复，避免将新下载误判为
+快照前文件；保留实验已用的哈希绑定本地 CLI 支持，使 `X.Y.Z-local.N`
+运行包仍通过已有 CLI binding 验证。两组使用相同兼容层，不把它计为编排差异。
+官方来源提交与实验实际 commit 分别保存，精确值以导出的版本清单为准。
+
+工作假设：持续科学作者的上下文与工程交付分开，可能改善方案的科学判断，
+也可能增加协调成本。以同题、同模型、同渠道、同总预算比较，全部角色计费。
+原版默认 Policy pack 与 reviewer rubrics 原封保留；新版没有另改科学评分标准。
+正式评分仍由实验组织者配置，Skill 不自动增加 Astra/GLM 评分轮次。
+
+## Git 分支和不可变材料
+
+本地实验分支分别为 `codex/auto-original-20260918` 与
+`codex/auto-policy-delegation`。各有独立 worktree，不在运行目录来回 checkout。
+分支名字是选择入口；每批还必须锁定完整 commit，分支移动时重新准备新批，
+不改变已准备或运行中的实验。
+
+在准备机器执行（将 COMMIT 替换为该分支经核对的完整提交）：
+
+```bash
+node scripts/skill-variant.mjs export --repo /absolute/path/to/skills-repo --branch codex/auto-original-20260918 --commit COMMIT --output /absolute/path/to/new-original-bundle
+node scripts/skill-variant.mjs export --repo /absolute/path/to/skills-repo --branch codex/auto-policy-delegation --commit COMMIT --output /absolute/path/to/new-delegated-bundle
+node scripts/skill-variant.mjs verify --repo /absolute/path/to/skills-repo --output /absolute/path/to/variant-bundle --commit COMMIT
+```
+
+导出只读取 Git 对象；忽略 worktree 未提交文件，拒绝软链接、错误分支提交和
+覆盖旧目录。`variant.json` 记录分支、commit、Git skill tree、逐文件原始哈希
+及清单哈希。运行前校验实际字节；组织者另将该清单哈希写入批次冻结清单。
+验证还从指定可信仓库的该 commit 重算 Git 对象并比对，拒绝重算本地清单后
+伪装为原提交的文件；这仍不是对提交来源的外部签名认证。
+
+通过现有 workspace setup 的已审阅 orchestrator/source pin 安装选定版本。
+已管理 workspace 的安装树由 CLI 绑定，不能把另一分支文件直接盖进旧锁。
+两个实验臂必须使用各自新工程身份与状态。组织者可保留两份 bundle；
+每个生产者的可读目录只包含所选版本和自己的科学材料。
+
+## 接入现有实验启动器
+
+实验项目的公共 launcher/bridge 属于实验根目录，不复制进本 Skill。
+现有历史配置关闭 native `multi_agent`，并固定旧 snapshot resolver；新批
+准备器必须显式绑定以下差异，不能仅 checkout 一个分支就宣称完成接入：
+
+| 配置 | 原版 | 职责分离版 |
+| --- | --- | --- |
+| Skill/提示词/引用资源 | 原版 bundle | 新版 bundle |
+| bridge 的 resolver | 所选 bundle 的 scripts/research_cli.mjs | 同左，指向新版 |
+| native child | 沿用原版单 producer 配置 | 开启，持续一位 policy_scientist |
+| scientific child 上下文 | 不适用 | 不继承主会话；只收工作 packet |
+| 工程工具 | 原 producer | controller |
+| 科学取材 | 既有受控证据网关 | scientist 提出请求，controller 经同一网关取材 |
+| revision 计数 | 现行 task-wide runner | 同一口径，跨恢复和 generation 累计 |
+| 用量 | producer + reviewer | controller + child + reviewer，去重汇总 |
+
+若 launcher 关闭 host Skill discovery，必须把所选入口的内容或明确读取指令
+放进启动提示，并将该目录加入只读许可；不能只安装而不加载。
+使用 bundle 对应的 resolver，不经过用户全局 Skill 或历史固定快照。
+
+Codex native scientist 的模板在
+`tiangong-auto-research/assets/policy-delegation/codex-scientist.toml`。
+复制到该新工程的 `.codex/agents/policy_scientist.toml`；在主配置中启用
+`features.multi_agent`，并按宿主实际版本设置子 agent 并发上限为一位。
+模板针对现有名为 `experiment` 的 MCP，将其在 child 中禁用；由 parent
+转交科学证据，工程工具留在 parent。其它宿主/服务名需按真实配置适配。
+不要把模板的权限意图写成已验证隔离：检查 resolved configuration 与实际
+child tools。配置依据为[官方子 agent 文档](https://learn.chatgpt.com/docs/agent-configuration/subagents)，
+具体命令和支持字段以实验锁定宿主的只读诊断为准。
+
+## 验收与剩余研究资格
+
+离线验收：干净容器中先观察新回归在原版失败，再在新版新容器通过；
+两次都运行全部 academic-paper-download unittest discovery。测试覆盖精确
+材料、会话一致性、审阅分流、第四次 revision 拒绝、转写核对和分支隔离。
+`scripts/run-auto-research-tests.sh` 汇总失败后继续其它 suite，保留 RED
+退出码，同时确保文献获取的完整测试被执行。
+
+随后在新批准备时做无模型配置预检，验证所选 Skill、resolver、模型、证据
+网关、child 功能和正式修订通道。跨角色真实调用、持续 child 恢复、实际权限
+继承及完整 token 汇总需要预先计划的开发题试跑验证。本次代码/离线测试
+不等同于科学性能验证，也不启动实验或额外付费 reviewer。
+
+维护者审阅本次 route 命中的 AGENTS、docpact、README 中英文、仓库契约、
+架构、开发、文档标准及文档索引。CLI 机器契约和默认 Policy pack 不变；
+职责细节以安装包内 `references/policy-delegation.md` 为唯一工作说明。
