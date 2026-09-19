@@ -9,7 +9,11 @@ Load [controller](../assets/policy-delegation/controller.md) in the parent and
 ## Scientific authority and tool access
 
 Give the scientist the unchanged public request and the scientific content of
-the original question-selection procedure, task requirements and resolved Policy.
+the original question-selection procedure and applicable task requirements.
+Freeze these before exploration. Resolve the formal Policy afterwards to match
+the author-selected study type; its additional defaults stay on the controller
+side and do not become new author instructions. Record the author passages
+supporting that selection. Publication-stage requirements remain prospective.
 The scientific criteria in the original references remain authoritative.
 Copy scientific requirements verbatim with source identity; omit only
 engineering execution instructions, retaining an omission map in the controller
@@ -79,10 +83,10 @@ objects, provenance bindings and other formal artifacts.
 
 Projection fidelity is the controller's responsibility. Keep an internal
 mapping from submitted scientific statements to the author's original text.
-Mechanical errors are corrected there. If the author omitted a substantive
-scientific choice, ask that question in normal scientific language; never send
-the whole form or disguise a formatting request as a science question. The
-controller must not invent missing science or independently rewrite the study.
+Mechanical errors are corrected there. Unresolved scientific choices remain
+explicit uncertainties; the controller cannot invent them or turn a missing
+field into an author instruction. Independent scientific review may identify
+substantive shortcomings through the admitted source-bound channel below.
 
 ## Working packet helper (v3)
 
@@ -188,3 +192,36 @@ All controller, scientist, reviewer and failed work count toward the shared
 allowance. On pass, stop or exhaustion, deliver the latest science and actual
 status. A policy-only task ends at research-design; a full study continues
 through unchanged downstream references. Never reopen a completed gate.
+
+## Authority-bound host transport (v4)
+
+The v3 helper remains a draft renderer and private review-routing audit. It is
+not permission to send its controller-authored output to the scientist. Every
+follow-up must use `scripts/authority_channel.py` through the trusted host.
+The installed host must remove arbitrary `researcher_send(message)` from both
+its tool catalog and native-session dispatch. No shell/RPC fallback is allowed.
+
+The host initializes a private inbox bound to the actual scientific identity.
+The organizer admits review feedback from the actual saved official review,
+checks current lifecycle/revision count and routes every finding as science,
+engineering or future. Scientific messages consist of exact scientific excerpts
+of their source findings. Mixed findings need semantic inspection: retain every
+substantive objection while excluding schema and delivery instructions. Hashes
+and substring checks establish provenance, not scientific appropriateness.
+Admission is an organizer operation outside both models' writable scope and is
+not exposed as a producer tool. This requires no additional evaluator model.
+If no scientific finding exists, repair engineering without waking the author.
+
+The controller may request delivery of the admitted event ID, never supply its
+body. Successful request rechecks generate a fixed repair notice automatically.
+The host checks recipient and terminal status before delivery, and claims an
+event before RPC. An uncertain response requires inspection of the same native
+turn, not blind retry or a replacement author. Preserve original usage.
+
+For a new host adapter, qualify arbitrary-message rejection, denied writes to
+the inbox and source configuration, exact review provenance, permitted repair
+notification, scientific tools, recovery identity and terminal-state rejection.
+Keep the inbox, raw review and audit invisible to the scientist. The scientist
+continues to explore independently and return any readable scientific output.
+This boundary does not make scientific content infallible; outcome quality
+requires a separately authorized comparison.

@@ -192,3 +192,9 @@ test('all pre-policy entrances route to the installed delegation reference and p
   }
   for (const role of ['controller', 'scientist']) assert.ok((await readFile(join(f.installed, `assets/policy-delegation/${role}.md`), 'utf8')).length > 100);
 });
+
+// Executes the installed host boundary, without providers or native model calls.
+test('authority channel rejects controller injection and preserves admitted feedback', () => {
+  const result=spawnSync('python3',['scripts/tests/authority-channel-check.py'],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stdout+result.stderr);
+});

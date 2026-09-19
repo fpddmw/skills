@@ -13,7 +13,7 @@ checkPaths:
   - README.zh-CN.md
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-18
+lastReviewedAt: 2026-09-19
 lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
 ---
 
@@ -47,7 +47,10 @@ and returns free-form science. The controller owns conversion and validation.
 The v3 offline helper keeps binding, provenance and review envelopes in a
 parent-private audit and emits only scientific content and tool usage for the
 child. Host adapters must separately verify inherited instructions and file
-visibility. It rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
+visibility. The v4 authority channel removes free-form controller follow-ups;
+a private organizer-admitted inbox binds scientific review excerpts to their
+actual source, while successful repairs emit fixed notifications. Policy type
+follows the author-selected study rather than adding demands to it. It rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
 exports exact committed skill bytes for isolated experiment installations.
 See [the variant runbook](../runbooks/auto-policy-variants.md). Existing CLI
 schemas, independent reviews and downstream phases remain authoritative.

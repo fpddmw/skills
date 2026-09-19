@@ -12,7 +12,7 @@ checkPaths:
   - scripts/tests/policy-handoff.test.mjs
   - scripts/tests/skill-variant.test.mjs
   - tiangong-auto-research/**
-lastReviewedAt: 2026-09-18
+lastReviewedAt: 2026-09-19
 lastReviewedCommit: 5e692461708a4e02c1012086a59d2bd75da99673
 ---
 
@@ -203,3 +203,27 @@ helper 校验实际启用目录与经审阅的科研目录一致，路径/字节
 被拒绝；没有新增科研或评分会话。该探针验证本地客户端可达性，不声称重新
 验证了真实文献服务，也不证明新版科学质量。精确原生记录与各角色用量保存在
 实验目录的独立基础设施验收记录中。
+
+### 2026-09-19 科学权责通道修复（v4）
+
+本地分支 `codex/auto-policy-authority-isolation` 保留原科学资源和自由返回，
+取消主 agent 的任意文本追问。Policy 文章类型按作者科学内容适配，
+模板新增要求不再作为作者的研究指令。已完成 gate 与历史导出保持原样。
+
+新增 host-only `authority_channel.py`：主 agent 只请求事件 ID 的递送；
+科学反馈由组织者对真实官方评语做一次来源核对和语义分流，逐条保留科学
+质疑，工程和未来义务留在主侧。无需新增整理/评审模型。成功维修自动发送
+固定通知。来源记录和 inbox 必须位于两个模型写权限之外；适配器同时关闭
+公开工具和 native-session 的自由文本路径。哈希与子串检查仅验证出处，
+语义分流仍由组织者负责，不宣称代码能自动理解全部科学/工程差异。
+
+测试使用离线官方运输替身和真实旧失效消息，不调用研究或评分模型。
+具体验收日志及新运行时位于实验根目录的
+`organizer/infrastructure/auto-policy-runtime-v4-20260919`。
+在新的批次中安装该适配器与本分支精确导出；旧批次入口和旧运行目录
+不原地替换。本次验收范围是工程和权限边界，不宣称已验证科学质量提升。
+
+验收：新干净容器 RED 为新增边界回归失败；修复后的另一新容器 Node
+suite 27通过、1跳过、0失败，PDF suite 12通过，文献下载完整103项
+通过；解析与 SCI/report/patent 等套件通过。宿主适配器6项无模型集成
+测试通过，skill-creator 与 docpact strict 通过。未修改容器或依赖输入。

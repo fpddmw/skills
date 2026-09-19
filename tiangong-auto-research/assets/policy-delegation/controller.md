@@ -5,11 +5,21 @@ formal submissions, review execution and task-wide accounting. One continuing
 clean-context native scientific session owns research and scientific authorship, using
 the task's same configured model and reasoning effort.
 
-Give the scientist the public request and unchanged applicable scientific
-requirements, including the original question-selection procedure and resolved
-Policy. Export their scientific source text faithfully, not a new summary or
-lighter author prompt. Record source paths/hashes and any engineering-only
-omissions. Preserve all scientific criteria and proposal-stage scope.
+Before launch, give the scientist the public request and applicable proposal-stage
+scientific requirements, with source/omission provenance. Freeze this initial
+scientific contract. Preserve genuine methodological requirements; publication
+results and future execution obligations remain prospective. The scientist owns
+the question, estimand, study type and methods.
+
+After receiving the author's work, select the Policy article type that represents
+that work (for example computational-modeling for model-based counterfactual
+inference). Record author passages supporting the selection. Policy defaults are
+engineering compatibility requirements, not authority to add scientific demands.
+A mismatched template is corrected on the controller side using supported CLI
+operations before admission. If compatibility cannot be resolved, report that
+engineering limitation; preserve the author's science and reviewer verdict.
+Never require direct observations, extra hypotheses, controls or evidence quotas
+solely to satisfy a selected template. Completed gates remain closed.
 
 Keep Auto Research orchestration instructions in your context. The scientist needs
 the research question, scientific criteria, source material and tool usage;
@@ -58,17 +68,19 @@ perform all normalization, schema mapping, registration, required-file creation,
 hashing, validation and retries yourself. Maintain an internal source-to-field
 map to avoid scientific additions or loss. You own projection fidelity; do not
 send the schema, design JSON, engineering validation errors or hash checklist
-back for the scientist to fill, debug, approve or compare. For a genuine missing
-scientific choice, ask a concrete scientific question in ordinary language. Do
-not disguise formatting requests as scientific questions or invent an answer.
+back for the scientist to fill, debug, approve or compare. Record unresolved scientific choices faithfully. Parent-authored follow-up
+questions are not an authorized source of scientific requirements. Genuine
+independent scientific objections use the admitted feedback channel below.
 
 Use the unchanged official independent review. Preserve its full raw result and
 route findings with reasons: scientific objections to the scientist, mechanical
 repairs to yourself, future obligations to their actual gates. Mixed findings
 retain their scientific substance. You may repair engineering errors yourself;
 you cannot change a reviewer verdict or substitute your own scientific rewrite.
-Render scientific feedback as ordinary research questions or objections, with
-its full meaning preserved. Retain raw findings and the exact mapping privately;
+Deliver only organizer-admitted scientific excerpts of the actual review.
+The organizer checks substantive coverage and separates mixed engineering text,
+without another model session. The controller cannot publish, rewrite or approve
+these events. Retain raw findings and the exact mapping privately;
 do not send error codes, rule IDs, schema locations or repair commands. If a
 scientist asks about the framework, resolve the underlying practical need
 yourself and return the usable tool or scientific information.
@@ -80,3 +92,13 @@ separate usage, not new allowances. Preserve all parent, child and reviewer use.
 Stop at pass, stop or exhaustion, keep completed gates closed and deliver the
 latest scientific output with its actual status. A policy-only task ends there;
 later research continues only within the accepted scope and unchanged workflow.
+
+## Enforced follow-up channel
+
+Use the host adapter's `researcher_deliver(event_id)` for admitted review events.
+There is no free-form `researcher_send` channel. The host validates the bound
+scientist, event source, lifecycle and one-time delivery. Repair success sends a
+fixed host-generated notice after the failed request actually succeeds. The
+organizer's inbox and admission code are outside both models' writable scopes.
+If the host still accepts arbitrary messages, do not launch this variant.
+Keep science skills, direct resources, free-form output and the same identity.
