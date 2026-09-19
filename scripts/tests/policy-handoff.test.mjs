@@ -53,7 +53,8 @@ test('installed handoff exposes only selected science, keeps exact source identi
   assert.doesNotMatch(JSON.stringify(r.packet), /DO_NOT_EXPOSE_SCHEMA_OR_SECRET/);
   assert.equal(audit.phase, 'draft');
   assert.equal(audit.formalGateChanged, false);
-  assert.equal(r.packet.standards[0], 'Original scientific requirements, including contrary evidence and independent units.');
+  assert.deepEqual(r.packet.standards, []);
+  assert.equal(audit.standards[0].sha256, f.manifest.standards[0].sha256);
   assert.deepEqual(Object.keys(r.packet).sort(), ['materials','prompt','request','standards','tools']);
   assert.doesNotMatch(JSON.stringify(r.packet), /native-child-real-1|host-real-1|configured-model|sha256|targetSessionId|formalGateChanged/);
   assert.ok(!JSON.stringify(r.packet).includes(f.workspace));
@@ -122,10 +123,10 @@ test('engineering projection can never be sent back as a scientist translation t
   assert.notEqual(bad.status, 0); assert.match(bad.stderr, /MATERIAL_PHASE/);
 });
 
-test('draft refuses missing original standards or a parent-only/tool-mutation channel', async t => {
+test('goal-only draft retains usable tools without mandatory method preloading', async t => {
   const f = await fixture(t);
   for (const standards of [undefined, []]) {
-    const bad=await f.run({...f.manifest,standards});assert.notEqual(bad.status,0);assert.match(bad.stderr,/SCIENCE_STANDARDS/);
+    const accepted=await f.run({...f.manifest,standards});assert.equal(accepted.status,0,accepted.stderr);assert.deepEqual(accepted.packet.standards,[]);
   }
   let bad=await f.run({...f.manifest,toolAccess:undefined});assert.notEqual(bad.status,0);assert.match(bad.stderr,/DIRECT_TOOLS_REQUIRED/);
   for (const changes of [{scientistSessionId:'wrong-child'},{operations:['evidence_search','ar_design']},{transport:'controller-message'},{operations:['evidence_read']}]) {
@@ -190,11 +191,10 @@ test('all pre-policy entrances route to the installed delegation reference and p
     const links = [...body.matchAll(/\[[^\]]+\]\(([^\s)]+)\)/g)].map(x => resolve(join(f.installed, entry, '..'), x[1].split('#')[0]));
     assert.ok(links.includes(ref), `Missing installed role route from ${entry}`);
   }
-  for (const role of ['controller', 'scientist']) assert.ok((await readFile(join(f.installed, `assets/policy-delegation/${role}.md`), 'utf8')).length > 100);
+  for (const role of ['controller', 'scientist']) assert.ok((await readFile(join(f.installed, `assets/policy-delegation/${role}.md`), 'utf8')).trim().length > 0);
 });
 
-// Executes the installed host boundary, without providers or native model calls.
-test('authority channel rejects controller injection and preserves admitted feedback', () => {
-  const result=spawnSync('python3',['scripts/tests/authority-channel-check.py'],{encoding:'utf8'});
+test('native scientific session retries technical failures without creating a new author', () => {
+  const result=spawnSync('python3',['scripts/tests/native-scientist-check.py'],{encoding:'utf8'});
   assert.equal(result.status,0,result.stdout+result.stderr);
 });

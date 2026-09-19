@@ -14,7 +14,7 @@ checkPaths:
   - .claude-plugin/**
   - "*/SKILL.md"
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: e982725e731c42fc1f9fa2d47e730653c2e943e2
+lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
 ---
 
 # Skills Repository Architecture
@@ -40,20 +40,19 @@ directory with a required `SKILL.md` and optional `scripts/`, `references/`,
 
 ## Runtime Shape
 
-This experimental branch adds a pre-research-design native controller/scientist
-handoff. The installed policy-delegation reference and prompt assets define
-roles; the scientist uses direct evidence tools and original scientific criteria,
-and returns free-form science. The controller owns conversion and validation.
-The v3 offline helper keeps binding, provenance and review envelopes in a
-parent-private audit and emits only scientific content and tool usage for the
-child. Host adapters must separately verify inherited instructions and file
-visibility. The v4 authority channel removes free-form controller follow-ups;
-a private organizer-admitted inbox binds scientific review excerpts to their
-actual source, while successful repairs emit fixed notifications. Policy type
-follows the author-selected study rather than adding demands to it. It rejects engineering translation-check tasks without changing CLI state. Repository `skill-variant.mjs`
-exports exact committed skill bytes for isolated experiment installations.
-See [the variant runbook](../runbooks/auto-policy-variants.md). Existing CLI
-schemas, independent reviews and downstream phases remain authoritative.
+This experimental branch separates proposal research from engineering through
+research-design. The scientific author starts from a public goal and resource
+entry points, with five scientific skills and optional method readings. The
+controller maintains tools, projects free-form science into formal structures
+and sends substantive review feedback directly. There is no organizer admission
+step or mandatory author quotation form. The v3 offline packet helper keeps
+source and session records private and does not preload method-reference bodies.
+The reusable native scientist session handles initial handoff retries, real-turn
+resume and uncertain-input reconciliation; source repair preserves failed
+attempts while allowing a later recheck. Repository `skill-variant.mjs` exports
+exact committed bytes. See [the variant runbook](../runbooks/auto-policy-variants.md).
+Existing CLI schemas, official independent reviews and downstream phases remain
+unchanged. Historical v2/v3/v4 exports retain their original behavior.
 
 Skills are consumed by external agent runtimes through the `skills` CLI or by
 copy/symlink installation. Some skills require environment variables for

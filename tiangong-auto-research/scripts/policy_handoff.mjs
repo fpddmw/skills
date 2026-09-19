@@ -79,8 +79,8 @@ async function main() {
       context.frameworkFilesReadable !== false)
     fail('CONTEXT_ISOLATION','Scientific context differs from the reviewed scientific catalog, exposes engineering tools/framework files, or belongs to a different session');
   const request = await load(m.request);
-  if (!Array.isArray(m.standards) || !m.standards.length) fail('SCIENCE_STANDARDS','Include unchanged applicable scientific requirements; the role prompt is not their replacement');
-  const standards = await Promise.all(m.standards.map(x=>load(x)));
+  if (m.standards !== undefined && !Array.isArray(m.standards)) fail('SCIENCE_STANDARDS','Expected optional method-reference sources');
+  const standards = await Promise.all((m.standards ?? []).map(x=>load(x)));
   if (!m.toolAccess) fail('DIRECT_TOOLS_REQUIRED','Bind the scientist-callable evidence channel');
   const accessSource = await load(m.toolAccess);
   const access = JSON.parse(accessSource.content);
@@ -99,7 +99,7 @@ async function main() {
   }
   // The output is the only child-facing object. All transport/control identity
   // stays in a parent-private audit, including on the initial draft.
-  const packet = {request:request.content, standards:standards.map(x=>x.content),
+  const packet = {request:request.content, standards:[],
     tools:access.instructions, materials:materials.map(x=>x.content)};
   const audit = {schemaVersion:3, formalGateChanged:false, phase:m.phase,
     ...binding, targetSessionId:m.targetSessionId, binding:m.binding,
@@ -127,7 +127,7 @@ async function main() {
   packet.prompt = await readFile(promptPath,'utf8');
   packet.prompt += m.phase === 'revise'
     ? '\nConsider the scientific feedback and explain your response, including any disagreement. Follow up with further research as useful.'
-    : '\nInvestigate the question using the supplied research requirements and tools. Choose your own approach.';
+    : '';
   const auditPath = output+'.audit.json';
   await writeFile(auditPath,JSON.stringify(audit,null,2)+'\n',{flag:'wx',mode:0o600});
   try { await writeFile(output,JSON.stringify(packet,null,2)+'\n',{flag:'wx',mode:0o600}); }

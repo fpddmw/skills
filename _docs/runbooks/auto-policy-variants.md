@@ -13,12 +13,35 @@ checkPaths:
   - scripts/tests/skill-variant.test.mjs
   - tiangong-auto-research/**
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: 5e692461708a4e02c1012086a59d2bd75da99673
+lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
 ---
 
 # Policy 阶段权责分离实验版本
 
-## 设计和比较边界
+## 当前版本：Goal 式科研开场（2026-09-19 v5）
+
+当前本地分支为 `codex/auto-policy-goal-first`。作者从公开研究目标、必要背景
+和科研资源入口开始，按需读取五个科研 skills。方法参考在
+`readings/research-methods.md`；其正文不自动加入启动消息。主侧承担工程
+结构化、Policy适配和正常科学反馈，不设组织者逐轮准入或作者引文表单。
+
+配套启动器位于实验目录 `organizer/infrastructure/auto-policy-runtime-v5-20260919`。
+科学会话代码固定在所选 skill 的 `scripts/native_scientist.py` 中。初始准备
+失败可复用相同材料重试，恢复时读取真实活动轮次；发送响应丢失先在原会话
+确认是否已接收。维修失败保留记录，服务修好后可再检查。既有模型、资源、
+屏蔽规则、正式审阅和最多三次修订保持原设置。原始Auto与Goal继续使用
+原有准备器；历史结果及固定导出不替换。
+
+v4 的组织者放行、任意消息禁用、policy-selection.json强制引用检查已经撤回。
+工程分工通过主侧提示词说明。下文为版本历史及通用导出说明；历史中的强制
+要求展开、零skill探针、内置spawn及v4准入要求均不作为v5启动说明。
+
+v5验收：独立干净容器先观察3项回归失败；另一新容器全套回归通过
+（Node 27通过、1跳过、0失败；PDF 12通过；文献下载完整103项通过）。
+原生会话专项7项覆盖实际开场、故障重试及同身份恢复，实际适配器5项
+集成测试通过。未启动收费研究/评分会话，未声称完成科学收益验证。
+
+## 历史设计和比较边界
 
 原版基线为 2026-09-18 核对的官方
 `https://github.com/tiangong-ai/agent-skills` 主分支提交

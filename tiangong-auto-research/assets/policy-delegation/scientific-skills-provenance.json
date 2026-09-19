@@ -1,6 +1,6 @@
 {
   "purpose": "Parent-private provenance for scientific-facing resource views; never inject into scientist context.",
-  "adaptation": "Source-specific retrieval intent retained. Examples target the existing screened library client; unsupported raw filters, setup, credentials, registration and workflow instructions omitted. Evidence-reading cautions are explicit guidance additions, not quotations from upstream. The requirements skill points to the complete task-specific original scientific excerpts and does not supply a replacement checklist.",
+  "adaptation": "Resource views retain scientific retrieval intent and actual client operations. Setup, credentials and registration remain with the controller. Method references are optional readings, not an injected task checklist.",
   "entries": [
     {
       "name": "scientific-literature-search",
@@ -43,8 +43,8 @@
       ]
     },
     {
-      "name": "scientific-research-requirements",
-      "view_sha256": "f0d993efe1c215e7d5041c39ed0e8b6d98207a15925e7bde0177435b1a759538",
+      "name": "scientific-research-methods",
+      "view_sha256": "1305dc301eeaf0c2a9c6133fdb0577d49ec792f88da5be83b5c1bef649973c46",
       "sources": [
         {
           "path": "tiangong-auto-research/references/scientific-design.md",

@@ -18,7 +18,7 @@ checkPaths:
   - .claude-plugin/**
   - "*/SKILL.md"
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: 3a0bc20c193fa5ffae3d82e0ff20bf3df28e5c8b
+lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
 ---
 
 # Skills Development Runbook
@@ -81,8 +81,10 @@ For the policy-stage experimental branch, see
 suite even when a regression is RED; the runner accumulates failures so the
 complete academic-paper-download discovery still executes before returning
 nonzero. Branch export and working-packet tests do not launch research models.
-The v3 packet regression requires scientific standards, a bound direct evidence
-channel, private audit metadata and rejection of scientist-facing engineering forms.
+The current packet regression keeps method references available on demand,
+a bound direct evidence channel and private audit metadata. Native-session
+regressions cover failed startup, uncertain input, active-turn recovery and
+source-repair retries without launching models.
 Host tool usability requires a separate actual-child canary; report a mock corpus
 as mock, and distinguish transport readiness from scientific performance.
 

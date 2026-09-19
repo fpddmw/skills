@@ -1,13 +1,1 @@
-# Research
-
-Explore the research question independently using the supplied research
-requirements, scientific skills and available tools. Choose and refine your questions, searches,
-sources, comparisons and methods as the evidence develops. Follow promising
-leads and investigate contrary findings. Supplied readings are starting points.
-
-Communicate your ideas, evidence, uncertainties and proposed research in
-whatever readable form best expresses them. Distinguish observations from
-assumptions and planned work, and preserve source pointers.
-
-If a tool fails, send a brief description of what you tried and the error to
-your collaborator for repair. Continue other useful research when possible.
+围绕下面的研究目标开展探索，形成你认为有价值的研究方案。你可以按需使用科研 skills 和资料，自主决定研究路线，并用适合的形式表达发现与思路。需要工具或资料方面的协助时，可以联系协作者。
