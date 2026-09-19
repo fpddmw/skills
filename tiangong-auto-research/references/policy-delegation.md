@@ -39,12 +39,22 @@ guidance is the intended division of work; no separate projection approval,
 mandatory author quotation form or organizer admission is added.
 
 The host exposes researcher_start, researcher_wait, researcher_read and
-researcher_send. The controller can answer requests for support and send
+researcher_send, plus researcher_interrupt for pausing the active turn. The controller can answer requests for support and send
 substantive scientific feedback in ordinary language. Preserve the official
 independent review, handle its engineering findings in the main session, and
 bring its scientific objections back to the same author. The author may
 investigate further, clarify or disagree. This requires no additional model
 session to sort or standardize the comments.
+
+The controller normally waits 600 seconds at a time (maximum 900). Help,
+completion and disconnect return early; an unchanged timeout calls for another
+wait. Runtime file/event checks consume no model tokens. Ordinary progress,
+source calls and token events stay in logs. A native parent event-pump hook
+delivers new engineering help during other main-agent work, using the same
+active parent turn. Help receipts persist across recovery and repeated waits
+omit already-delivered final text. The hook never starts a new parent turn.
+An interrupt request preserves the author identity and notes; the native
+completion event confirms the pause, and researcher_send resumes the dialogue.
 
 ## Initial packet helper
 

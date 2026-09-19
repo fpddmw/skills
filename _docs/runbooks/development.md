@@ -18,7 +18,7 @@ checkPaths:
   - .claude-plugin/**
   - "*/SKILL.md"
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
+lastReviewedCommit: 9bc58f0c3274015ad26fe13927e77bfd8f508b54
 ---
 
 # Skills Development Runbook
@@ -84,7 +84,10 @@ nonzero. Branch export and working-packet tests do not launch research models.
 The current packet regression keeps method references available on demand,
 a bound direct evidence channel and private audit metadata. Native-session
 regressions cover failed startup, uncertain input, active-turn recovery and
-source-repair retries without launching models.
+source-repair retries, quiet long waits, timely help, interrupted-turn continuity
+and deduplicated parent notifications without launching models. The paired
+experiment adapter must verify that a long MCP wait allows cancellation and
+interruption, and install the parent event hook in the production runner.
 Host tool usability requires a separate actual-child canary; report a mock corpus
 as mock, and distinguish transport readiness from scientific performance.
 

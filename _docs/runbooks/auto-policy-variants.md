@@ -13,12 +13,30 @@ checkPaths:
   - scripts/tests/skill-variant.test.mjs
   - tiangong-auto-research/**
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
+lastReviewedCommit: 9bc58f0c3274015ad26fe13927e77bfd8f508b54
 ---
 
 # Policy 阶段权责分离实验版本
 
-## 当前版本：Goal 式科研开场（2026-09-19 v5）
+## 当前版本：低活跃主侧与双向控制（2026-09-19 v6）
+
+分支仍为 `codex/auto-policy-goal-first`。科学开场、五个科研 skills、按需方法
+参考和主侧工程投影沿用 v5。科学作者遇到工具、连接或文件问题时向主 agent
+求助；研究路线及表达方式继续由作者选择。
+
+主侧完成必要支持后默认等待600秒，上限900秒；求助、完成或断连提前返回。
+本地程序监听不会唤醒模型处理普通进度。主侧忙于其他工作时，宿主事件泵将
+新求助送入同一活动轮次；没有活动轮次时保留求助，避免重启已完成任务。
+求助与结果送达记录跨恢复保留。researcher_interrupt请求中断当前科学轮次，
+原生完成事件确认暂停，researcher_send继续同一作者。长等待可取消，并发
+等待处理使中断请求无需等待超时。科学身份、笔记、用量及正式停止条件保留。
+
+配套准备器为 `organizer/infrastructure/auto-policy-runtime-v6-20260919`，包含
+新版execute入口及ParentSupport事件泵接入。新批同时固定该适配器与skill提交；
+旧批和v5导出保持原样。等待时长依据上一批四题首轮11.95–17.49分钟、补充
+1.17–4.42分钟；这些是调度依据，实际token收益仍需后续授权试跑测量。
+
+## 历史 v5：Goal 式科研开场（2026-09-19 v5）
 
 当前本地分支为 `codex/auto-policy-goal-first`。作者从公开研究目标、必要背景
 和科研资源入口开始，按需读取五个科研 skills。方法参考在

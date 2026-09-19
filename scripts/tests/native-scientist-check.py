@@ -1,7 +1,7 @@
-import json,tempfile,unittest,sys,types,copy,time,hashlib,shutil
+import json,tempfile,unittest,sys,types,copy,time,hashlib,shutil,threading,inspect
 from pathlib import Path
 sys.path.insert(0,str(Path('tiangong-auto-research/scripts').resolve()))
-from native_scientist import Scientist, repair_request
+from native_scientist import Scientist, repair_request, ParentSupport
 
 class RPC:
     def __init__(self):self.calls=[];self.turns=[];self.failure=None
@@ -84,6 +84,76 @@ class Recovery(unittest.TestCase):
         self.assertNotIn('OPTIONAL_METHOD_SENTINEL',first)
         self.assertEqual(len(skills),5);self.assertIn('scientific-research-methods',[x['name'] for x in skills])
         self.assertEqual((science/'readings/research-methods.md').read_text(),methods)
+    def test_quiet_wait_default_is_ten_minutes(self):
+        self.assertEqual(inspect.signature(Scientist.wait).parameters['seconds'].default,600)
+    def test_help_wakes_wait_and_is_not_replayed_after_recovery(self):
+        self.s.start();results=[]
+        waiter=threading.Thread(target=lambda:results.append(self.s.wait(600)));waiter.start()
+        try:
+            path=Path(self.m['science'])/'library/help/request.json'
+            path.write_text(json.dumps({'arguments':{'message':'Source connection failed; please repair.'}}))
+            waiter.join(2)
+            self.assertFalse(waiter.is_alive());self.assertEqual(len(results[0]['messages']),1)
+            recovered=Scientist(self.m,self.host);recovered.p=self.p;recovered.tid='author';recovered.state='running'
+            self.assertEqual(recovered.wait(0)['messages'],[])
+        finally:
+            self.s.state='idle';waiter.join(2)
+    def test_interrupt_preserves_identity_and_send_resumes(self):
+        self.s.start();result=self.s.interrupt()
+        self.assertEqual(result['thread_id'],'author')
+        self.assertEqual(self.p.calls[-1][0],'turn/interrupt')
+        self.p.turns[0]['status']='interrupted';self.s.state='idle'
+        self.s.send('The connection is repaired; continue the study.')
+        self.assertEqual(len(self.p.turns),2)
+        self.assertEqual(sum(x[0]=='thread/start' for x in self.p.calls),1)
+    def test_wait_does_not_repeat_full_final_response(self):
+        self.s.start();self.s.state='idle';self.s.final='Scientific proposal';self.s.version=1
+        self.assertEqual(self.s.wait(0)['response'],'Scientific proposal')
+        self.assertEqual(self.s.wait(0)['response'],'')
+    def test_help_outside_wait_steers_active_parent_once(self):
+        self.s.start();support=ParentSupport(self.m)
+        support.observe_reply('thread/resume',self.p.request('thread/read',{}))
+        path=Path(self.m['science'])/'library/help/request.json'
+        path.write_text(json.dumps({'arguments':{'message':'Please repair the connection.'}}))
+        support.tick(self.p);support.next_check=0;support.tick(self.p)
+        self.assertEqual(sum(x[0]=='turn/steer' for x in self.p.calls),1)
+        self.assertEqual(self.s.wait(0)['messages'],[])
+    def test_parent_listener_is_quiet_during_wait_and_without_help(self):
+        self.s.start();support=ParentSupport(self.m)
+        support.observe_reply('thread/resume',self.p.request('thread/read',{}));before=len(self.p.calls)
+        for _ in range(5):support.next_check=0;support.tick(self.p)
+        self.assertEqual(len(self.p.calls),before)
+        support.observe_event({'method':'item/started','params':{'threadId':'author','item':{'id':'wait1','type':'mcpToolCall','tool':'researcher_wait'}}})
+        (Path(self.m['science'])/'library/help/request.json').write_text(json.dumps({'arguments':{'message':'Tool problem'}}))
+        support.next_check=0;support.tick(self.p);self.assertEqual(len(self.p.calls),before)
+        self.assertEqual(len(self.s.wait(0)['messages']),1)
+    def test_parent_listener_never_restarts_completed_parent(self):
+        self.s.start();support=ParentSupport(self.m)
+        support.observe_reply('thread/resume',self.p.request('thread/read',{}))
+        support.observe_event({'method':'turn/completed','params':{'threadId':'author','turn':{'id':self.p.turns[0]['id']}}})
+        (Path(self.m['science'])/'library/help/request.json').write_text(json.dumps({'arguments':{'message':'Late help'}}))
+        before=len(self.p.calls);support.tick(self.p);self.assertEqual(len(self.p.calls),before)
+    def test_lost_parent_notification_reply_is_reconciled_not_resent(self):
+        self.s.start();support=ParentSupport(self.m)
+        support.observe_reply('thread/resume',self.p.request('thread/read',{}))
+        (Path(self.m['science'])/'library/help/request.json').write_text(json.dumps({'arguments':{'message':'Connection help'}}))
+        original=self.p.request
+        def lost(method,args):
+            if method=='turn/steer':
+                self.p.calls.append((method,args));self.p.turns[0]['items'].append({'type':'userMessage','content':args['input']})
+                raise TimeoutError('reply lost')
+            return original(method,args)
+        self.p.request=lost
+        with self.assertRaises(TimeoutError):support.tick(self.p)
+        support.next_check=0;support.tick(self.p)
+        self.assertEqual(sum(x[0]=='turn/steer' for x in self.p.calls),1)
+        self.assertFalse((self.run/'parent-help-pending.json').exists())
+        self.assertEqual(self.s.wait(0)['messages'],[])
+    def test_native_completion_wakes_long_wait(self):
+        self.s.start();result=[]
+        waiter=threading.Thread(target=lambda:result.append(self.s.wait(600)));waiter.start()
+        with self.s.lock:self.s.final='Result';self.s.state='idle';self.s.version+=1;self.s.changed.set()
+        waiter.join(2);self.assertFalse(waiter.is_alive());self.assertEqual(result[0]['response'],'Result')
     def test_failed_repair_can_be_rechecked_without_losing_history(self):
         (self.run/'service').mkdir();ident='a'*32;ready=[False];calls=[]
         def recheck():

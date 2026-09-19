@@ -14,7 +14,7 @@ checkPaths:
   - .claude-plugin/**
   - "*/SKILL.md"
 lastReviewedAt: 2026-09-19
-lastReviewedCommit: a548afb50bd1025505045e3e708c175e47866a86
+lastReviewedCommit: 9bc58f0c3274015ad26fe13927e77bfd8f508b54
 ---
 
 # Skills Repository Architecture
@@ -49,7 +49,10 @@ step or mandatory author quotation form. The v3 offline packet helper keeps
 source and session records private and does not preload method-reference bodies.
 The reusable native scientist session handles initial handoff retries, real-turn
 resume and uncertain-input reconciliation; source repair preserves failed
-attempts while allowing a later recheck. Repository `skill-variant.mjs` exports
+attempts while allowing a later recheck. Event waits keep the controller quiet
+for up to ten minutes by default, with early help/completion wakeup. The parent
+event pump forwards new help during other work; explicit interruption retains
+the scientist identity. Durable delivery records avoid repeated help/results. Repository `skill-variant.mjs` exports
 exact committed bytes. See [the variant runbook](../runbooks/auto-policy-variants.md).
 Existing CLI schemas, official independent reviews and downstream phases remain
 unchanged. Historical v2/v3/v4 exports retain their original behavior.

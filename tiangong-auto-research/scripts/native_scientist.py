@@ -1,18 +1,19 @@
 """Parent-controlled native scientist with scientific skills and direct resources."""
 from pathlib import Path
-import json,threading,time,os,stat,uuid,hashlib,subprocess
+import json,threading,time,os,stat,uuid,hashlib,subprocess,contextlib,fcntl
 
 class Scientist:
     def __init__(self,m,host):
         self.host=host;self.m=m;self.run=Path(m['run']);self.p=None;self.tid=None;self.turn=None
-        self.state='not_started';self.final='';self.usage={};self.seen_help=set();self.version=0
+        self.state='not_started';self.final='';self.usage={};self.version=0
+        self.inbox=HelpInbox(m);self.changed=threading.Event()
         self.delivered_version=-1;self.stopping=threading.Event();self.lock=threading.RLock()
         self.reader=None;self.receipt=self.run/'scientist-session.json'
         self.segment_id=uuid.uuid4().hex;self.prior_segments=[]
     def persist(self):
         tmp=self.receipt.with_suffix('.tmp')
         value={'thread_id':self.tid,'state':self.state,'turn_id':self.turn,'usage':self.usage,'version':self.version,'last_response':self.final,
-               'segment_id':self.segment_id,'prior_segments':self.prior_segments,
+               'segment_id':self.segment_id,'prior_segments':self.prior_segments,'delivered_version':self.delivered_version,
                'transport':'separate official native app-server; parent-controlled session, not built-in spawn'}
         tmp.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n');tmp.replace(self.receipt)
     def _save(self,path,value):
@@ -74,6 +75,7 @@ class Scientist:
                     self.prior_segments.append({'segment_id':old['segment_id'],'usage':old.get('usage',{})})
                 self.segment_id=uuid.uuid4().hex;self.usage={}
                 self.final=old.get('last_response','');self.version=old.get('version',0)
+                self.delivered_version=old.get('delivered_version',-1)
                 self.p.request('thread/resume',{'threadId':self.tid,'cwd':self.m['science']})
                 self._snapshot()
             else:
@@ -175,26 +177,33 @@ class Scientist:
                     if kind=='thread/tokenUsage/updated':self.usage=q['tokenUsage']['total'];self.persist()
                     elif kind=='item/completed' and item.get('type')=='agentMessage' and item.get('phase') in ('final','final_answer'):
                         self.final=item.get('text','')
-                    elif kind=='turn/completed':self.state='idle';self.version+=1;self.persist()
-                    elif kind=='protocol/eof':self.state='disconnected';self.version+=1;self.persist();return
-    def wait(self,seconds=180):
+                    elif kind=='turn/completed':self.state='idle';self.version+=1;self.persist();self.changed.set()
+                    elif kind=='protocol/eof':self.state='disconnected';self.version+=1;self.persist();self.changed.set();return
+    def interrupt(self):
         if not self.p:raise ValueError('Start the scientific session first')
-        until=time.monotonic()+min(max(seconds,0),180)
+        with self.lock:
+            self._snapshot()
+            if self.state!='running':return {'thread_id':self.tid,'state':self.state,'interrupt_requested':False}
+            self.p.request('turn/interrupt',{'threadId':self.tid,'turnId':self.turn})
+            # Native completion confirms interruption. No new identity or turn is made.
+            return {'thread_id':self.tid,'state':self.state,'interrupt_requested':True}
+    def wait(self,seconds=600,cancel=None):
+        if not self.p:raise ValueError('Start the scientific session first')
+        until=time.monotonic()+min(max(seconds,0),900)
         while True:
-            messages=[]
-            for path in sorted((Path(self.m['science'])/'library/help').glob('*.json')):
-                if path.name in self.seen_help:continue
-                fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
-                with os.fdopen(fd,'rb') as f:
-                    meta=os.fstat(f.fileno())
-                    if not stat.S_ISREG(meta.st_mode) or meta.st_size>65536:continue
-                    value=json.loads(f.read())
-                self.seen_help.add(path.name);messages.append(value.get('arguments',{}))
+            if cancel is not None and cancel.is_set():
+                return {'thread_id':self.tid,'state':self.state,'messages':[],'response':'','reason':'cancelled'}
+            messages=self.inbox.take()
             with self.lock:
-                if messages or (self.state!='running' and self.version!=self.delivered_version) or time.monotonic()>=until:
-                    self.delivered_version=self.version
-                    return {'thread_id':self.tid,'state':self.state,'messages':messages,'response':self.final if self.state=='idle' else ''}
-            time.sleep(.2)
+                fresh=self.version!=self.delivered_version
+                if messages or self.state!='running' or time.monotonic()>=until:
+                    response=self.final if self.state=='idle' and fresh else ''
+                    self.delivered_version=self.version;self.persist()
+                    reason='help' if messages else ('timeout' if self.state=='running' else self.state)
+                    return {'thread_id':self.tid,'state':self.state,'messages':messages,'response':response,'reason':reason}
+            # Only this Python waiter checks files. No model is awakened by a
+            # clock tick, token update, progress line or scientific tool call.
+            self.changed.wait(min(.5,max(0,until-time.monotonic())));self.changed.clear()
     def close(self):
         if self.p:
             if self.state=='running':
@@ -220,3 +229,105 @@ def repair_request(folder,ident,diagnostic,recheck):
     with history.open('a') as f:f.write(json.dumps(result,ensure_ascii=False)+'\n')
     temp=summary.with_suffix('.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');temp.replace(summary)
     return result
+
+
+class HelpInbox:
+    """Durable help delivery shared by the wait tool and parent event pump."""
+    def __init__(self,m):
+        self.run=Path(m['run']);self.folder=Path(m['science'])/'library/help'
+        self.receipt=self.run/'scientist-help-delivered.json'
+    def pending(self):
+        seen=json.loads(self.receipt.read_text()) if self.receipt.exists() else {}
+        rows=[]
+        for path in sorted(self.folder.glob('*.json')):
+            if path.name in seen:continue
+            try:
+                fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+                with os.fdopen(fd,'rb') as f:
+                    meta=os.fstat(f.fileno())
+                    if not stat.S_ISREG(meta.st_mode) or meta.st_size>65536:continue
+                    value=json.loads(f.read())
+                if isinstance(value.get('arguments'),dict):rows.append((path.name,value['arguments']))
+            except (OSError,ValueError):continue  # Incomplete writes remain available for a later read.
+        return rows
+    def mark(self,names,via):
+        seen=json.loads(self.receipt.read_text()) if self.receipt.exists() else {}
+        seen.update({name:{'via':via,'at':time.time()} for name in names})
+        temp=self.receipt.with_suffix('.tmp');temp.write_text(json.dumps(seen,ensure_ascii=False));temp.replace(self.receipt)
+    @contextlib.contextmanager
+    def locked(self):
+        with (self.run/'scientist-help.lock').open('a') as f:
+            fcntl.flock(f,fcntl.LOCK_EX)
+            try:yield self
+            finally:fcntl.flock(f,fcntl.LOCK_UN)
+    def take(self):
+        with self.locked():
+            # A possibly accepted parent notification is reconciled by that host.
+            if (self.run/'parent-help-pending.json').exists():return []
+            rows=self.pending()
+            if rows:self.mark([name for name,_ in rows],'wait')
+            return [args for _,args in rows]
+
+class ParentSupport:
+    """Native event-pump hook: wake an active controller only for new help.
+
+    This code performs no model call unless a real support message needs delivery.
+    It never starts a new parent thread or turn, nor resumes a completed goal.
+    """
+    def __init__(self,m):
+        self.inbox=HelpInbox(m);self.run=Path(m['run']);self.tid=None;self.turn=None
+        self.waiting=set();self.next_check=0
+    def observe_reply(self,method,result):
+        if method in ('thread/start','thread/resume'):
+            thread=result['thread'];self.tid=thread['id']
+            active=[t for t in thread.get('turns',[]) if t.get('status')=='inProgress']
+            self.turn=active[-1]['id'] if active else None
+        elif method=='turn/start':self.turn=result['turn']['id']
+    def observe_event(self,event):
+        if not event:return
+        q=event.get('params',{});kind=event.get('method');item=q.get('item',{})
+        if q.get('threadId')!=self.tid:return
+        if kind=='turn/started':self.turn=q['turn']['id']
+        elif kind=='turn/completed' and q['turn']['id']==self.turn:self.turn=None;self.waiting.clear()
+        if item.get('type')=='mcpToolCall' and item.get('tool')=='researcher_wait':
+            if kind=='item/started':self.waiting.add(item['id'])
+            elif kind=='item/completed':self.waiting.discard(item['id'])
+    def tick(self,rpc):
+        now=time.monotonic()
+        if now<self.next_check:return
+        self.next_check=now+1
+        pending_path=self.run/'parent-help-pending.json'
+        if not self.tid or (not pending_path.exists() and (not self.turn or self.waiting)):return
+        with self.inbox.locked():
+            if pending_path.exists():
+                pending=json.loads(pending_path.read_text())
+                if pending['thread_id']!=self.tid:raise RuntimeError('Support delivery belongs to another parent')
+                turns=rpc.request('thread/read',{'threadId':self.tid,'includeTurns':True})['thread']['turns']
+                if Scientist._matches(turns,pending['message'])>pending['before_matches']:
+                    self.inbox.mark(pending['names'],'parent_notification');pending_path.unlink();return
+                pid=pending.get('server_pid');exited=False
+                if pid:
+                    try:os.kill(pid,0)
+                    except ProcessLookupError:exited=True
+                    except PermissionError:pass
+                if exited:pending_path.unlink()
+                else:
+                    self.next_check=now+60;return  # Keep uncertain sends; never replay blindly.
+            rows=self.inbox.pending()
+            if not rows or not self.turn or self.waiting:return
+            thread=rpc.request('thread/read',{'threadId':self.tid,'includeTurns':True})['thread']
+            if thread['id']!=self.tid:raise RuntimeError('Parent identity changed')
+            turns=thread.get('turns',[]);active=[t for t in turns if t.get('status')=='inProgress']
+            if not active:return
+            message='科学作者发来工程求助，请按实际需要提供支持：\n'+json.dumps([a for _,a in rows],ensure_ascii=False)
+            pending={'thread_id':self.tid,'names':[name for name,_ in rows],'message':message,
+                     'before_matches':Scientist._matches(turns,message),
+                     'server_pid':getattr(getattr(rpc,'process',None),'pid',None)}
+            temp=pending_path.with_suffix('.tmp');temp.write_text(json.dumps(pending,ensure_ascii=False));temp.replace(pending_path)
+            try:
+                rpc.request('turn/steer',{'threadId':self.tid,'expectedTurnId':active[-1]['id'],'input':[{'type':'text','text':message}]})
+            except Exception as exc:
+                self.next_check=now+60
+                if str(exc).startswith('Native RPC failed ('):pending_path.unlink()
+                raise
+            self.inbox.mark(pending['names'],'parent_notification');pending_path.unlink()
