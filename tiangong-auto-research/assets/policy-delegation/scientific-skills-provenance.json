@@ -1,6 +1,6 @@
 {
   "purpose": "Parent-private provenance for scientific-facing resource views; never inject into scientist context.",
-  "adaptation": "Resource views retain scientific retrieval intent and actual client operations. Setup, credentials and registration remain with the controller. Method references are optional readings, not an injected task checklist.",
+  "adaptation": "Resource views retain scientific retrieval intent and actual client operations. Setup, credentials and registration remain with the controller. Research-method guidance offers reusable scientific suggestions; the initial invitation carries a short orientation and the packaged reference remains an optional reading.",
   "entries": [
     {
       "name": "scientific-literature-search",
@@ -44,7 +44,7 @@
     },
     {
       "name": "scientific-research-methods",
-      "view_sha256": "1305dc301eeaf0c2a9c6133fdb0577d49ec792f88da5be83b5c1bef649973c46",
+      "view_sha256": "0a000d8f8389e0ba5db6aeca248435d35122afc96612150720c6a6854fd4ee7a",
       "sources": [
         {
           "path": "tiangong-auto-research/references/scientific-design.md",
@@ -53,6 +53,10 @@
         {
           "path": "tiangong-auto-research/references/publication-policy.md",
           "sha256": "c532e9f05d895098103593f83813a959ccf65a3314056ac2dceed22000da3a35"
+        },
+        {
+          "path": "tiangong-auto-research/assets/policy-delegation/scientific-skills/scientific-research-methods/references/research-guidance.md",
+          "sha256": "a0629aebf661157b392188382afb650187c599102c65af243fe40c09f32e1d41"
         }
       ]
     }

@@ -12,13 +12,37 @@ checkPaths:
   - scripts/tests/policy-handoff.test.mjs
   - scripts/tests/skill-variant.test.mjs
   - tiangong-auto-research/**
-lastReviewedAt: 2026-09-19
-lastReviewedCommit: 9bc58f0c3274015ad26fe13927e77bfd8f508b54
+lastReviewedAt: 2026-09-20
+lastReviewedCommit: 055db2d94d7d4da386f90bc8ce7a43603a05af95
 ---
 
 # Policy 阶段权责分离实验版本
 
-## 当前版本：低活跃主侧与双向控制（2026-09-19 v6）
+## 当前本地变体：科学研究建议（2026-09-20）
+
+分支 `codex/auto-policy-scientific-guidance` 从职责分离基线
+`055db2d94d7d4da386f90bc8ce7a43603a05af95` 派生；原分支和历史导出保留。
+本变体延续工程主侧与自主科学作者分工，在科学作者开场增加简短研究建议，
+并由 `scientific-research-methods` 提供随包参考。内容包括文献如何影响选题、
+关键比较、概念与证据的对应、具体情形下的推断检查，以及验证、推广与未决问题。
+建议由作者按当前问题采用，不规定研究步骤、必填记录或额外审阅。
+
+完整参考位于该科学 Skill 自己的 `references/research-guidance.md`，开场和
+方法入口均可直接到达。准备器应递归复制全部科学 Skill 目录，并从本次锁定
+导出读取 `assets/policy-delegation/scientist.md`；现有 v7 适配器已采用这两个
+路径。长篇方法正文按需读取，原任务附带参考仍可用。工程说明、角色控制、
+检索渠道、正式审阅与停止规则沿用基线。逐题方案、评分及组织者案例记录不
+进入科学提示或该参考文件。
+
+用下方已有 Git export/verify 入口为新分支生成独立 bundle。此内容变更不更新
+旧 workspace 的锁定文件，也不自动启动新实验。安装回归检验复制后的科学目录
+能从初始消息和方法入口读取新参考，同时保留全部既有清洁容器回归；这些测试
+证明打包与兼容性，不证明模型实际采用了建议或科学成绩提高。
+
+维护者已审阅本次 route 命中的仓库契约、README中英文、架构、开发、文档标准
+和索引。用户可见安装命令、环境配置、CLI契约及marketplace元数据均沿用基线。
+
+## 历史基线：低活跃主侧与双向控制（2026-09-19 v6）
 
 分支仍为 `codex/auto-policy-goal-first`。科学开场、五个科研 skills、按需方法
 参考和主侧工程投影沿用 v5。科学作者遇到工具、连接或文件问题时向主 agent

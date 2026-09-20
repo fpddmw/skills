@@ -13,8 +13,8 @@ checkPaths:
   - README.zh-CN.md
   - .claude-plugin/**
   - "*/SKILL.md"
-lastReviewedAt: 2026-09-19
-lastReviewedCommit: 9bc58f0c3274015ad26fe13927e77bfd8f508b54
+lastReviewedAt: 2026-09-20
+lastReviewedCommit: 055db2d94d7d4da386f90bc8ce7a43603a05af95
 ---
 
 # Skills Repository Architecture
@@ -44,7 +44,11 @@ This experimental branch separates proposal research from engineering through
 research-design. The scientific author starts from a public goal and resource
 entry points, with five scientific skills and optional method readings. The
 controller maintains tools, projects free-form science into formal structures
-and sends substantive review feedback directly. There is no organizer admission
+and sends substantive review feedback directly. This scientific-guidance
+variant gives the author a short advisory orientation and a locally packaged
+method reference, covering question development, discriminating comparisons,
+inference, validation and transfer. These are context-dependent suggestions;
+the existing role division and stage machine are unchanged. There is no organizer admission
 step or mandatory author quotation form. The v3 offline packet helper keeps
 source and session records private and does not preload method-reference bodies.
 The reusable native scientist session handles initial handoff retries, real-turn

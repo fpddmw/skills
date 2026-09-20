@@ -112,6 +112,9 @@ detailed stop and recovery rules.
   experimental branch the native controller handles engineering and one
   continuing native scientist starts from the public goal, uses scientific skills
   and direct tools as useful, and authors free-form science. The controller alone normalizes and validates formal submissions.
+  Scientific advice on developing questions, comparisons and interpretations is
+  available in the author's [research-methods skill](assets/policy-delegation/scientific-skills/scientific-research-methods/SKILL.md).
+  It supports the author's judgment within the existing division of work.
   A policy-only request ends at that gate; downstream research stays unchanged.
 - Read [references/setup.md](references/setup.md) for a new or clean directory,
   the guided Wizard, non-interactive setup, updates, or recovery.

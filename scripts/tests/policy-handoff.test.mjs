@@ -198,3 +198,30 @@ test('native scientific session retries technical failures without creating a ne
   const result=spawnSync('python3',['scripts/tests/native-scientist-check.py'],{encoding:'utf8'});
   assert.equal(result.status,0,result.stdout+result.stderr);
 });
+
+
+test('copied scientific skills provide local method guidance reachable from the author packet', async t => {
+  const f = await fixture(t);
+  const science = join(f.dir, 'science');
+  const catalog = join(science, '.agents/skills');
+  await mkdir(catalog, { recursive: true });
+  await cp(join(f.installed, 'assets/policy-delegation/scientific-skills'), catalog, { recursive: true });
+  const method = join(catalog, 'scientific-research-methods');
+  const guidance = join(method, 'references/research-guidance.md');
+  const body = await readFile(guidance, 'utf8');
+  assert.ok(body.trim().length > 0);
+  const links = (text, cwd) => [...text.matchAll(/\[[^\]]+\]\(([^\s)]+)\)/g)]
+    .map(x => resolve(cwd, x[1].split('#')[0]));
+  const entryLinks = links(await readFile(join(method, 'SKILL.md'), 'utf8'), method);
+  assert.ok(entryLinks.includes(guidance), 'Method skill must reach its packaged reference');
+  const result = await f.run();
+  assert.equal(result.status, 0, result.stderr);
+  const authorLinks = links(result.packet.prompt, science);
+  assert.ok(authorLinks.includes(guidance), 'Initial author message must expose the local reference');
+  for (const target of [...entryLinks, ...authorLinks]) {
+    assert.ok(target.startsWith(catalog + '/'), 'Scientific links stay in the copied resource catalog');
+    assert.ok((await readFile(target, 'utf8')).trim().length > 0);
+  }
+  assert.deepEqual(result.packet.standards, []);
+  assert.ok(!result.packet.prompt.includes(body), 'The long reference remains an optional local read');
+});

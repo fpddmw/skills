@@ -5,7 +5,6 @@ description: Consult scientific method references when useful for developing a r
 
 # Research methods
 
-`question.md` contains the research goal. Optional method references are in
-`readings/research-methods.md`; consult the parts relevant to your inquiry.
-They offer perspectives on contribution, evidence, comparison and uncertainty.
-Your research question and the evidence guide how you use them.
+[研究思路与方法建议](references/research-guidance.md)讨论如何把研究问题发展为可研究的比较，检查证据与解释之间的联系，以及根据未决问题调整方法。可以选择与你当前研究有关的部分使用。
+
+`question.md` 包含研究目标；`readings/research-methods.md` 提供当前任务随附的方法参考。研究问题、已有证据及用户的科学约束共同决定这些建议如何适用。

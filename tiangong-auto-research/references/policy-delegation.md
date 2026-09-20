@@ -9,12 +9,23 @@ skills; the controller maintains the runtime and formal delivery.
 ## Research context
 
 The author's starting message contains the public goal, necessary task
-background, the short research invitation and resource entry points. Preserve
+background, a short research invitation with scientific suggestions, and resource
+entry points. Preserve
 user-specified scientific constraints in that goal. Keep method references as
 optional files reached through scientific skills, rather than appending their
 whole contents to every launch. Policy templates and engineering manuals are
 controller material. The author chooses its inquiry, searches, methods and
 presentation as the research develops.
+
+The [research-methods skill](../assets/policy-delegation/scientific-skills/scientific-research-methods/SKILL.md)
+includes a self-contained scientific reference. Copy the complete scientific
+skill directories, including their references, into `.agents/skills` in the
+author's working directory. The initial invitation links directly to that local
+reference, so it remains reachable without the parent framework. Suggestions
+cover developing questions, discriminating explanations and examining inference;
+the author chooses where they help. They add no required research sequence,
+forms, review rounds or engineering duties. Longer method readings remain
+optional, including the task's existing `readings/research-methods.md`.
 
 The bundled scientific views cover literature, reports, patents, parsed full
 text and research methods. Install their usable tool examples into the actual
